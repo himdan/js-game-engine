@@ -1,0 +1,195 @@
+import { normalizeConfig } from '../config/EngineConfig.js';
+import { EngineError, ERROR_CODES } from '../errors/EngineError.js';
+import { RuntimeDiagnostics } from '../diagnostics/RuntimeDiagnostics.js';
+import { detectBrowserEnvironment } from '../platform/BrowserEnvironment.js';
+import { VisibilityController } from '../platform/VisibilityController.js';
+import { Canvas2DRenderer } from '../renderer/Canvas2DRenderer.js';
+import { Clock } from '../time/Clock.js';
+import { TimeService } from '../time/TimeService.js';
+import { GameLoop } from './GameLoop.js';
+import { assertTransition, LifecycleState } from './LifecycleState.js';
+
+function defaultScheduler() {
+  return {
+    requestAnimationFrame: (callback) => globalThis.requestAnimationFrame(callback),
+    cancelAnimationFrame: (handle) => globalThis.cancelAnimationFrame(handle)
+  };
+}
+
+export class Engine {
+  constructor(config, dependencies = {}) {
+    const logger = dependencies.logger ?? console;
+    const { config: normalized, diagnostics } = normalizeConfig(config, logger);
+
+    this.config = normalized;
+    this._logger = logger;
+    this._diagnosticsNotices = diagnostics;
+    this._state = LifecycleState.CREATED;
+    this._lastError = null;
+
+    this._document = dependencies.document ?? globalThis.document;
+    this._clock = dependencies.clock ?? new Clock();
+    this._time = dependencies.time ?? new TimeService(this._clock);
+    this._renderer =
+      dependencies.renderer ?? new Canvas2DRenderer(this._document);
+    this._scheduler = dependencies.scheduler ?? defaultScheduler();
+    this._diagnostics = new RuntimeDiagnostics(this._time, normalized);
+
+    this._visibility =
+      dependencies.visibility ??
+      new VisibilityController(this._document, {
+        policy: normalized.backgroundBehavior,
+        onHidden: () => this._handleHidden(),
+        onVisible: () => this._handleVisible()
+      });
+
+    this._loop = new GameLoop({
+      scheduler: this._scheduler,
+      time: this._time,
+      renderer: this._renderer,
+      backgroundColor: normalized.backgroundColor,
+      onError: (error) => this._handleRuntimeError(error)
+    });
+  }
+
+  async initialize() {
+    this._assertNotDisposed('initialize');
+    assertTransition(this._state, LifecycleState.INITIALIZED, 'initialize');
+
+    const missing = detectBrowserEnvironment({
+      document: this._document,
+      requestAnimationFrame: this._scheduler.requestAnimationFrame,
+      cancelAnimationFrame: this._scheduler.cancelAnimationFrame,
+      performance: { now: () => this._clock.now() }
+    });
+    if (missing.length > 0) {
+      throw new EngineError(
+        ERROR_CODES.INITIALIZATION_FAILED,
+        `Missing browser capabilities: ${missing.join(', ')}`,
+        { phase: 'initialization', details: { missing } }
+      );
+    }
+
+    const surface =
+      typeof this.config.canvas === 'string'
+        ? this._document.querySelector(this.config.canvas)
+        : this.config.canvas;
+
+    await this._renderer.initialize(surface, this.config);
+    this._renderer.resize(this.config.width, this.config.height);
+    this._visibility.attach();
+    this._state = LifecycleState.INITIALIZED;
+
+    if (this.config.debug) {
+      this._logger.debug({ code: 'LIFECYCLE', state: this._state });
+    }
+    if (this.config.autoStart) {
+      this.start();
+    }
+    return this;
+  }
+
+  start() {
+    this._assertNotDisposed('start');
+    if (this._state === LifecycleState.RUNNING) {
+      return;
+    }
+    assertTransition(this._state, LifecycleState.RUNNING, 'start');
+    this._time.reset();
+    this._state = LifecycleState.RUNNING;
+    this._loop.start();
+  }
+
+  pause() {
+    this._assertNotDisposed('pause');
+    if (this._state === LifecycleState.PAUSED) {
+      return;
+    }
+    assertTransition(this._state, LifecycleState.PAUSED, 'pause');
+    this._loop.stop();
+    this._state = LifecycleState.PAUSED;
+  }
+
+  resume() {
+    this._assertNotDisposed('resume');
+    if (this._state === LifecycleState.RUNNING) {
+      return;
+    }
+    assertTransition(this._state, LifecycleState.RUNNING, 'resume');
+    this._time.reset();
+    this._state = LifecycleState.RUNNING;
+    this._loop.start();
+  }
+
+  stop() {
+    this._assertNotDisposed('stop');
+    assertTransition(this._state, LifecycleState.STOPPED, 'stop');
+    this._loop.stop();
+    this._state = LifecycleState.STOPPED;
+  }
+
+  dispose() {
+    this._assertNotDisposed('dispose');
+    this._loop.stop();
+    this._visibility.detach();
+    this._renderer.dispose();
+    this._state = LifecycleState.DISPOSED;
+  }
+
+  setUpdateHook(hook) {
+    this._assertNotDisposed('setUpdateHook');
+    this._loop.setHooks(hook, this._renderHook);
+    this._updateHook = hook;
+  }
+
+  setRenderHook(hook) {
+    this._assertNotDisposed('setRenderHook');
+    this._loop.setHooks(this._updateHook, hook);
+    this._renderHook = hook;
+  }
+
+  get state() {
+    return this._state;
+  }
+
+  get info() {
+    return this._diagnostics.snapshot(this._state);
+  }
+
+  get lastError() {
+    return this._lastError;
+  }
+
+  get diagnosticsNotices() {
+    return this._diagnosticsNotices;
+  }
+
+  _assertNotDisposed(operation) {
+    if (this._state === LifecycleState.DISPOSED) {
+      throw new EngineError(
+        ERROR_CODES.DISPOSED,
+        `Cannot ${operation} a disposed Engine`,
+        { phase: operation }
+      );
+    }
+  }
+
+  _handleHidden() {
+    if (this._state !== LifecycleState.RUNNING) {
+      return false;
+    }
+    this.pause();
+    return true;
+  }
+
+  _handleVisible() {
+    if (this._state === LifecycleState.PAUSED) {
+      this.resume();
+    }
+  }
+
+  _handleRuntimeError(error) {
+    this._lastError = error;
+    throw error;
+  }
+}
