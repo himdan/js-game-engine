@@ -1,0 +1,16 @@
+services:
+  engine-tests:
+    build: .
+    working_dir: /app
+    command: npm test
+    volumes:
+      - .:/app
+
+  engine-demo:
+    build: .
+    working_dir: /app
+    command: npm run serve
+    volumes:
+      - .:/app
+    ports:
+      - "8080:8080"

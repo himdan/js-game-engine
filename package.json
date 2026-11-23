@@ -1,0 +1,12 @@
+{
+  "name": "engine-core-lifecycle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency-free JavaScript HTML5 game engine core and lifecycle",
+  "scripts": {
+    "test": "node --test tests/unit tests/integration",
+    "serve": "node scripts/serve.js"
+  },
+  "dependencies": {}
+}
