@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Engine Core Lifecycle Demo</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+      canvas { border: 1px solid #888; display: block; margin-bottom: 1rem; }
+      button { margin-right: 0.5rem; padding: 0.4rem 0.8rem; }
+      #status { background: #f4f4f4; padding: 0.75rem; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>Engine Core Lifecycle Demo</h1>
+    <canvas id="game" width="320" height="180"></canvas>
+    <div>
+      <button id="initialize" type="button">Initialize</button>
+      <button id="start" type="button">Start</button>
+      <button id="pause" type="button">Pause</button>
+      <button id="resume" type="button">Resume</button>
+      <button id="stop" type="button">Stop</button>
+      <button id="dispose" type="button">Dispose</button>
+    </div>
+    <pre id="status" aria-live="polite">Not initialized</pre>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
