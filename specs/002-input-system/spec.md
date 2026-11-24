@@ -8,6 +8,15 @@
 
 **Input**: User description: "Input System — keyboard and pointer state, bindings, and a frame-consistent input snapshot."
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: Should binding sets be saved and restored across game sessions in this increment? → A: Bindings can be exported to and imported from a plain data structure, validated on import.
+- Q: What information must an actionable input error include so game developers can correct the problem? → A: A stable error code, a human-readable message, and the offending field or control name.
+- Q: What should happen when the same physical control is assigned to two different actions? → A: Reject the binding set and name both conflicting actions.
+- Q: Should the input model require that every game action can be performed with the keyboard alone? → A: Optional — each game declares which actions require keyboard-only access.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read a Coherent Input Snapshot (Priority: P1)
@@ -80,6 +89,9 @@ and verify the new control activates the action while the removed control no lon
 2. **Given** a binding change applied while a control is held, **When** the next cycle runs, **Then** only controls present in the new binding affect the action and no phantom action remains.
 3. **Given** a binding that names an unsupported control, **When** the binding is applied, **Then** it is rejected with an actionable error naming the offending binding.
 4. **Given** no explicit bindings, **When** input is initialized, **Then** no actions are reported and no game-specific defaults are assumed.
+5. **Given** an exported binding set, **When** it is imported, **Then** the same actions and controls are active and any invalid entry is rejected with an actionable error.
+6. **Given** one control bound to two actions, **When** the binding set is applied, **Then** it is rejected and the error names both conflicting actions.
+7. **Given** an action declared keyboard-only, **When** a binding set with only pointer controls is applied, **Then** it is rejected and the error names that action.
 
 ---
 
@@ -178,9 +190,11 @@ contact. End both contacts and verify all state clears.
 - Focus loss, tab suspension or a cancelled touch while a control is held must not leave stuck state.
 - Press and release of the same control between two cycles must both be observable in the next snapshot.
 - Remapping a binding while its old control is held must not leave a phantom active action.
-- A binding naming an unknown control, an empty action name or a duplicate conflicting binding must be rejected with an actionable error.
+- A binding naming an unknown control, an empty action name or the same control assigned to two different actions must be rejected, with the error naming the offending field and both actions in a conflict.
 - Pointer coordinates outside the logical surface must be reported as outside rather than silently clamped to a misleading position.
 - Simultaneous presses of controls bound to the same action must produce a single press edge for that action.
+- A binding set that leaves a keyboard-only action without a keyboard control must be rejected with that action named in the error.
+- An imported binding set containing unknown controls or malformed action names must be rejected with diagnostics identifying each invalid entry.
 - Input arriving after disposal must be ignored and must not recreate listeners or state.
 - A pointer button released outside the surface must still produce a release edge.
 - Repeated timestamps or out-of-order synthetic events during verification must not corrupt action state.
@@ -209,13 +223,17 @@ contact. End both contacts and verify all state clears.
 - **FR-018**: The input capability MUST NOT depend on rendering, physics, scene management or any particular game object model.
 - **FR-019**: The input capability MUST expose diagnostic information listing active bindings, bound controls and the fields present in the snapshot for debugging.
 - **FR-020**: Action names and bound controls MUST be configurable independently of other engine subsystems and MUST NOT require changes to game logic when remapped.
+- **FR-021**: A binding set MUST be exportable to a plain data representation and importable from an equivalent representation, with the same validation applied on import and each invalid entry reported with an actionable error.
+- **FR-022**: Every rejected binding, import or operation after disposal MUST report a stable error code, a human-readable message, and the offending field or control name when one exists.
+- **FR-023**: A binding set in which one physical control is assigned to two different actions MUST be rejected, and the error MUST name both conflicting actions.
+- **FR-024**: A game MUST be able to declare that specific actions require keyboard-only access, and a binding set that leaves any such action without at least one keyboard control MUST be rejected with that action named in the error.
 
 ### Key Entities *(include if feature involves data)*
 
 - **Action**: A named logical game intent, such as "move-left" or "confirm", with zero or more bound controls and a held state.
 - **Control**: A physical input source, such as a keyboard key, pointer button or touch contact identity, that can be bound to an action.
 - **Input Snapshot**: The per-cycle, read-only view containing each action's held state, press and release edges, pointer position and pointer-inside indicator, and touch contact information.
-- **Binding Set**: The complete collection of action-to-control mappings, including validation state and diagnostics for rejected entries.
+- **Binding Set**: The complete collection of action-to-control mappings, including validation state, diagnostics for rejected entries, and a portable representation that can be exported and imported.
 - **Touch Contact**: An independently identified touch interaction with a start, end or cancellation state.
 
 ## Success Criteria *(mandatory)*
@@ -226,12 +244,15 @@ contact. End both contacts and verify all state clears.
 - **SC-002**: In 100% of focus-loss and tab-suspension scenarios, the next snapshot reports zero held controls and zero stale edges.
 - **SC-003**: In 100% of sampled cycles, input state read by game logic reflects one coherent moment and cannot change during that cycle.
 - **SC-004**: Binding changes take effect within one cycle in 100% of verified cases, with no phantom actions from removed controls.
-- **SC-005**: 100% of invalid binding configurations are rejected with an actionable error that identifies the offending entry.
+- **SC-005**: 100% of invalid binding configurations are rejected with an error containing a stable code, a human-readable message and the offending field or control name.
 - **SC-006**: Pointer positions match expected logical surface coordinates within 1 pixel in 100% of scaling scenarios.
 - **SC-007**: Two or more simultaneous touch contacts are tracked without cross-talk in 100% of trials.
 - **SC-008**: Input processing adds under 1 percent of the available frame time at the engine's default cadence with 50 configured actions.
 - **SC-009**: After disposal, 0 callbacks remain registered and 0 events are processed in every verified scenario.
 - **SC-010**: A developer can bind and use an action without modifying game logic in 100% of remapping scenarios.
+- **SC-011**: In 100% of export-and-import round trips, the restored binding set activates exactly the same actions and controls as the original.
+- **SC-012**: 100% of binding sets that assign one control to two actions are rejected with an error naming both actions.
+- **SC-013**: 100% of binding sets that omit a keyboard control for a keyboard-only action are rejected with that action named in the error.
 
 ## Assumptions
 
@@ -241,6 +262,7 @@ contact. End both contacts and verify all state clears.
 - Controls are identified by physical identity; character translation and keyboard layout are the platform's responsibility.
 - Pointer coordinates are interpreted against a logical surface whose size is supplied by the engine and may differ from display size.
 - Binding configuration is supplied by the game and contains no defaults specific to any game genre.
+- Keyboard-only access is declared per action by the game; the engine does not impose it by default.
 - Input events originate from the browser platform at runtime; automated verification supplies equivalent events from a controlled source.
 - Focus loss, tab suspension, pointer exit and touch cancellation are treated as interruptions that clear affected held state.
 - Touch contacts are represented independently but share the same action model as keyboard and pointer controls.
