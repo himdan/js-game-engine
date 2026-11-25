@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Input System Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; background: #10131a; color: #e6e9f0; }
+      canvas { background: #1c2230; border: 1px solid #39445c; touch-action: none; display: block; }
+      .controls { margin-top: 1rem; display: flex; gap: 0.5rem; }
+      button { padding: 0.5rem 0.9rem; cursor: pointer; }
+      p { color: #aab4c8; }
+      code { color: #9bd1ff; }
+    </style>
+  </head>
+  <body>
+    <h1>Input System Demo</h1>
+    <p>
+      Move with <code>A</code>/<code>D</code> or <code>←</code>/<code>→</code>, jump with
+      <code>Space</code>, click the canvas with the primary pointer button, or touch it.
+    </p>
+    <canvas id="game" width="640" height="360"></canvas>
+    <div class="controls">
+      <button id="pause" type="button">Pause</button>
+      <button id="resume" type="button">Resume</button>
+      <button id="dispose" type="button">Dispose</button>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

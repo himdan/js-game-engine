@@ -3,7 +3,8 @@
 Dependency-free JavaScript HTML5 game engine core. It provides initialization,
 configuration, a six-state lifecycle, a browser-synchronized Game Loop, time and
 diagnostics services, a replaceable renderer boundary, visibility handling, and
-explicit disposal.
+explicit disposal. An optional Input System publishes a frozen, per-cycle snapshot
+of configured actions with once-only press and release edges.
 
 ## Development environment
 
@@ -17,11 +18,13 @@ docker compose up --build engine-demo
 ```
 
 Open <http://localhost:8080/examples/minimal-demo/> while `engine-demo` is running.
+The Input System demo is at <http://localhost:8080/examples/input-demo/>.
 
-Run the soak test with:
+Run the soak tests with:
 
 ```sh
 docker compose run --rm engine-tests node --test tests/integration/soak.test.js
+docker compose run --rm engine-tests node --test tests/integration/input-soak.test.js
 ```
 
 ## Public API
@@ -45,9 +48,60 @@ Failures are reported as `EngineError` values with stable codes from
 The full public surface is defined in
 [`contracts/engine-api.md`](specs/001-engine-core-lifecycle/contracts/engine-api.md).
 
+## Input System
+
+Bindings are plain data with no game-specific defaults. Attach one controller to the
+engine before initialization; the engine maps its lifecycle to the controller and
+calls `beginCycle()` before each update hook. Game logic reads only the frozen snapshot.
+
+```javascript
+import { Engine, InputController } from './src/index.js';
+
+const input = new InputController({
+  surface: canvasSurface,
+  bindings: {
+    actions: { jump: ['KeyW', 'button:0'] },
+    keyboardOnly: []
+  }
+});
+
+const engine = new Engine({ canvas: '#game-canvas' });
+engine.attachInput(input);
+await engine.initialize();
+engine.setUpdateHook(() => {
+  if (input.snapshot.actions.jump.pressed) jump();
+});
+engine.setRenderHook(() => {});
+engine.start();
+```
+
+Bindings can be exported, changed, or imported atomically:
+
+```javascript
+const saved = input.exportBindings();
+input.setBindings({ actions: { jump: ['Space'] }, keyboardOnly: ['jump'] });
+input.importBindings(saved); // invalid data leaves current bindings unchanged
+```
+
+A snapshot contains `state`, `cycleNumber`, `actions`, `pointer` and `touches`. Each
+action reports `active`, `pressed` and `released`; edges are delivered once per cycle
+and cleared after publication. Lifecycle states are `DETACHED`, `ACTIVE`, `SUSPENDED`
+and `DISPOSED`. Failures use `InputError` with stable codes from
+[`contracts/errors.md`](specs/002-input-system/contracts/errors.md). The public surface
+is defined in [`contracts/input-api.md`](specs/002-input-system/contracts/input-api.md).
+
 ## Documentation
+
+### Engine core lifecycle
 
 - [Feature specification](specs/001-engine-core-lifecycle/spec.md)
 - [Implementation plan](specs/001-engine-core-lifecycle/plan.md)
 - [Quickstart and validation guide](specs/001-engine-core-lifecycle/quickstart.md)
 - [Task list](specs/001-engine-core-lifecycle/tasks.md)
+
+### Input System
+
+- [Feature specification](specs/002-input-system/spec.md)
+- [Implementation plan](specs/002-input-system/plan.md)
+- [Quickstart and validation guide](specs/002-input-system/quickstart.md)
+- [Task list](specs/002-input-system/tasks.md)

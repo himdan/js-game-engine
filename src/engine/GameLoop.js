@@ -7,6 +7,7 @@ export class GameLoop {
     this._renderer = renderer;
     this._backgroundColor = backgroundColor;
     this._onError = onError;
+    this._input = null;
     this._update = null;
     this._render = null;
     this._handle = null;
@@ -18,6 +19,10 @@ export class GameLoop {
   setHooks(update, render) {
     this._update = typeof update === 'function' ? update : null;
     this._render = typeof render === 'function' ? render : null;
+  }
+
+  setInput(controller) {
+    this._input = controller ?? null;
   }
 
   start() {
@@ -52,8 +57,10 @@ export class GameLoop {
       return;
     }
 
-    let phase = 'timing';
+    let phase = 'input';
     try {
+      this._input?.beginCycle();
+      phase = 'timing';
       const record = this._time.tick(timestamp);
       phase = 'update';
       this._update?.(record);
