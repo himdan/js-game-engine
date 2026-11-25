@@ -17,8 +17,8 @@ real devices or wall-clock timing.
 | Clear | `clear()` | Removes all buffered events without changing listeners |
 | Capabilities | `capabilities` | Injectable set of available platform facilities; omitting a required facility makes `attach()` reject with `CAPABILITY_UNAVAILABLE` |
 
-Options carry raw position data and touch identifiers. Timestamps are never used for
-ordering.
+Options carry raw position data, touch identifiers and an optional explicit `sequence`
+override for ordering tests. Timestamps are never used for ordering.
 
 ## `FakeInputSurface`
 

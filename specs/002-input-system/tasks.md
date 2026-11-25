@@ -39,7 +39,7 @@
 
 - [ ] T004 Implement `src/errors/InputError.js` with the stable codes from `contracts/errors.md`, extending the `EngineError` shape in `src/errors/EngineError.js` and carrying `code`, `message`, `phase` and optional `field` per R-005
 - [ ] T005 [P] Implement binding normalization and validation in `src/input/BindingSet.js`, honoring `data-model.md` `Action.name`, `Action.controls`, `Action.keyboardOnly`, `Binding Set.actions`, `Binding Set.keyboardOnly`, `Binding Set.normalized` and `Validation Diagnostic.code`, `Validation Diagnostic.message`, `Validation Diagnostic.field`
-- [ ] T006 [P] Implement ordered event buffering in `src/input/InputEventQueue.js` per `data-model.md` `Input Event.kind`, `Input Event.control`, `Input Event.sequence` and `Input Event.position`, using sequence order and never timestamps per R-009
+- [ ] T006 [P] Implement ordered event buffering in `src/input/InputEventQueue.js` per `data-model.md` `Input Event.kind`, `Input Event.control`, `Input Event.sequence` and `Input Event.position`, sorting by ascending `sequence` with ties by arrival order and never using timestamps per R-009 and the Edge Cases section
 - [ ] T007 [P] Implement the frozen snapshot builder in `src/input/InputSnapshot.js` per `data-model.md` `Input Snapshot.state`, `Input Snapshot.actions`, `Input Snapshot.pointer`, `Input Snapshot.touches` and `Action.active`, `Action.pressed`, `Action.released`, using the field set in `contracts/snapshot.md`
 - [ ] T008 [P] Implement `tests/fakes/FakeEventSource.js` and `tests/fakes/FakeInputSurface.js` with the members and deterministic event options defined in `contracts/testability.md`, including an injectable `capabilities` set that can omit a required facility for R-015 tests
 - [ ] T009 Create a minimal `src/input/InputController.js` skeleton (constructor storing the normalized binding set from `src/input/BindingSet.js` and state `DETACHED` per `data-model.md` Lifecycle State) and export `InputController` and `InputError` from `src/index.js` per `contracts/input-api.md`; keep all engine and feature 001 tests passing
@@ -81,7 +81,7 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T015 [P] [US2] Write `tests/unit/edges.test.js` covering once-only edges, ignored auto-repeat, press-and-release between cycles, simultaneous presses on one action and edge clearing per FR-004 and FR-005
+- [ ] T015 [P] [US2] Write `tests/unit/edges.test.js` covering once-only edges, ignored auto-repeat, press-and-release between cycles, simultaneous presses on one action, edge clearing and out-of-order synthetic events ordered by `sequence` with repeated timestamps per FR-004, FR-005 and the Edge Cases section
 - [ ] T016 [P] [US2] Write `tests/integration/input-edges.test.js` using `tests/fakes/FakeEventSource.js` to verify edge ordering and absence of stale edges across cycles (SC-001)
 
 ### Implementation for User Story 2

@@ -23,7 +23,7 @@
 
 A game developer needs game logic to observe one consistent picture of all input at
 the point where it runs, so decisions about movement and actions are based on a single
-moment rather than events arriving mid-cycle. The input service presents the current
+moment rather than events arriving mid-cycle. The input subsystem presents the current
 state of every configured action once per cycle, and that state does not change while
 game logic is reading it.
 
@@ -49,7 +49,7 @@ does not change during that cycle, and that no game-specific behavior is require
 ### User Story 2 - Detect Single-Action Presses and Releases (Priority: P1)
 
 A game developer needs to trigger discrete actions such as jumping or confirming a
-menu choice exactly once per physical press. The input service reports press and
+menu choice exactly once per physical press. The input subsystem reports press and
 release transitions as distinct edges that are delivered once and then cleared, so
 holding a control does not repeatedly fire the action.
 
@@ -98,7 +98,7 @@ and verify the new control activates the action while the removed control no lon
 ### User Story 4 - Track Keyboard State Reliably (Priority: P2)
 
 A game developer needs keyboard input to remain correct when focus changes or keys
-are held during a transition. The input service tracks keys by their physical identity
+are held during a transition. The input subsystem tracks keys by their physical identity
 rather than by the character produced, and clears all keyboard state when the page or
 application loses focus.
 
@@ -121,7 +121,7 @@ produces a new press edge.
 
 A game developer needs pointer position and button state expressed in the game's
 logical surface coordinates so input works correctly regardless of display size or
-scaling. The input service reports position, button presses and whether the pointer is
+scaling. The input subsystem reports position, button presses and whether the pointer is
 inside the interactive surface.
 
 **Why this priority**: Pointer-driven games and menus need stable coordinates; raw
@@ -157,9 +157,9 @@ processed after disposal, and no callbacks remain registered.
 **Acceptance Scenarios**:
 
 1. **Given** a paused game, **When** input events arrive, **Then** no action state or edge is delivered to game logic while it remains paused.
-2. **Given** a suspended input service with keys held before suspension, **When** it resumes, **Then** no stale held state produces new actions.
-3. **Given** an active input service, **When** it is disposed, **Then** all registered callbacks are removed and subsequent events have no effect.
-4. **Given** a disposed input service, **When** any operation is attempted, **Then** it is rejected with an actionable error.
+2. **Given** a suspended input subsystem with keys held before suspension, **When** it resumes, **Then** no stale held state produces new actions.
+3. **Given** an active input subsystem, **When** it is disposed, **Then** all registered callbacks are removed and subsequent events have no effect.
+4. **Given** a disposed input subsystem, **When** any operation is attempted, **Then** it is rejected with an actionable error.
 
 ---
 
@@ -186,7 +186,6 @@ contact. End both contacts and verify all state clears.
 
 ### Edge Cases
 
-- Input signals arriving multiple times between cycles must not generate multiple press edges for one physical press.
 - Focus loss, tab suspension or a cancelled touch while a control is held must not leave stuck state.
 - Press and release of the same control between two cycles must both be observable in the next snapshot.
 - Remapping a binding while its old control is held must not leave a phantom active action.
@@ -197,20 +196,20 @@ contact. End both contacts and verify all state clears.
 - An imported binding set containing unknown controls or malformed action names must be rejected with diagnostics identifying each invalid entry.
 - Input arriving after disposal must be ignored and must not recreate listeners or state.
 - A pointer button released outside the surface must still produce a release edge.
-- Repeated timestamps or out-of-order synthetic events during verification must not corrupt action state.
+- Synthetic events MUST be processed in ascending `sequence` order, with ties broken by arrival order; timestamps are never used for ordering and repeated timestamps MUST NOT corrupt action state.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The engine MUST provide a dedicated input capability that collects keyboard, pointer and touch state and exposes it to game logic without embedding game-specific behavior.
+- **FR-001**: The engine MUST provide a dedicated input subsystem that collects keyboard, pointer and touch state and exposes it to game logic without embedding game-specific behavior.
 - **FR-002**: The engine MUST expose a per-cycle snapshot of all configured actions that remains consistent while it is being read.
 - **FR-003**: The snapshot MUST report, for every configured action, whether it is currently active.
 - **FR-004**: The snapshot MUST report press and release edges that occurred since the previous cycle, each exactly once, and MUST clear those edges after delivery.
 - **FR-005**: A control pressed and released between two cycles MUST produce both a press edge and a release edge in the next snapshot, in the order they occurred.
 - **FR-006**: Game logic MUST be able to bind one or more physical controls to a named logical action, and an action MUST be active when any of its bound controls is active.
-- **FR-007**: Binding configuration MUST be validated, and unknown controls, empty or malformed action names and unsupported devices MUST be rejected with an actionable error identifying the problem.
-- **FR-008**: With no bindings configured, the input capability MUST report no actions and MUST NOT assume game-specific defaults.
+- **FR-007**: A binding set MUST be validated, and unknown controls, empty or malformed action names and unsupported devices MUST be rejected with an actionable error identifying the problem.
+- **FR-008**: With no bindings configured, the input subsystem MUST report no actions and MUST NOT assume game-specific defaults.
 - **FR-009**: Keyboard controls MUST be identified by physical key identity so that active keyboard layout does not change an action's meaning.
 - **FR-010**: All keyboard state MUST be cleared when the application loses focus or the tab is suspended, with no stale held state or press edges carried into the next cycle.
 - **FR-011**: Pointer position MUST be reported in the logical surface coordinate space and MUST indicate whether the pointer is inside the surface.
@@ -220,8 +219,8 @@ contact. End both contacts and verify all state clears.
 - **FR-015**: Resuming after suspension or focus loss MUST NOT restore held state from before the interruption.
 - **FR-016**: Disposal MUST remove all registered callbacks and reject every subsequent operation with an actionable error.
 - **FR-017**: Input behavior MUST be verifiable from a controlled event source so that press, release, focus, scaling and ordering scenarios are deterministic.
-- **FR-018**: The input capability MUST NOT depend on rendering, physics, scene management or any particular game object model.
-- **FR-019**: The input capability MUST expose diagnostic information listing active bindings, bound controls and the fields present in the snapshot for debugging.
+- **FR-018**: The input subsystem MUST NOT depend on rendering, physics, scene management or any particular game object model.
+- **FR-019**: The input subsystem MUST expose diagnostic information listing active bindings, bound controls and the fields present in the snapshot for debugging.
 - **FR-020**: Action names and bound controls MUST be configurable independently of other engine subsystems and MUST NOT require changes to game logic when remapped.
 - **FR-021**: A binding set MUST be exportable to a plain data representation and importable from an equivalent representation, with the same validation applied on import and each invalid entry reported with an actionable error.
 - **FR-022**: Every rejected binding, import or operation after disposal MUST report a stable error code, a human-readable message, and the offending field or control name when one exists.
@@ -244,7 +243,7 @@ contact. End both contacts and verify all state clears.
 - **SC-002**: In 100% of focus-loss and tab-suspension scenarios, the next snapshot reports zero held controls and zero stale edges.
 - **SC-003**: In 100% of sampled cycles, input state read by game logic reflects one coherent moment and cannot change during that cycle.
 - **SC-004**: Binding changes take effect within one cycle in 100% of verified cases, with no phantom actions from removed controls.
-- **SC-005**: 100% of invalid binding configurations are rejected with an error containing a stable code, a human-readable message and the offending field or control name.
+- **SC-005**: 100% of invalid binding sets are rejected with an error containing a stable code, a human-readable message and the offending field or control name.
 - **SC-006**: Pointer positions match expected logical surface coordinates within 1 pixel in 100% of scaling scenarios.
 - **SC-007**: Two or more simultaneous touch contacts are tracked without cross-talk in 100% of trials.
 - **SC-008**: At the engine's default cadence of 60 fps (16.67 ms per frame), input processing adds under 1 percent of total frame time (under 0.167 ms per cycle) with 50 configured actions, measured as the mean over 10,000 cycles.
@@ -261,7 +260,7 @@ contact. End both contacts and verify all state clears.
 - Press and release edges are delivered once per cycle and cleared after delivery; games that need held state read the active flag instead.
 - Controls are identified by physical identity; character translation and keyboard layout are the platform's responsibility.
 - Pointer coordinates are interpreted against a logical surface whose size is supplied by the engine and may differ from display size.
-- Binding configuration is supplied by the game and contains no defaults specific to any game genre.
+- Binding sets are supplied by the game and contain no defaults specific to any game genre.
 - Keyboard-only access is declared per action by the game; the engine does not impose it by default.
 - Input events originate from the browser platform at runtime; automated verification supplies equivalent events from a controlled source.
 - Focus loss, tab suspension, pointer exit and touch cancellation are treated as interruptions that clear affected held state.
