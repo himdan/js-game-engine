@@ -27,7 +27,7 @@
 
 - [ ] T001 Create input module directory and implement the supported control vocabulary plus empty-binding defaults in `src/input/config.js`, covering `data-model.md` `Control.kind` and the control forms in `contracts/bindings.md`; do not add runtime dependencies
 - [ ] T002 [P] Verify `compose.yaml`, `package.json` and `scripts/serve.js` run the existing test and demo commands from `quickstart.md` unchanged; record no new npm packages in `package.json`
-- [ ] T003 [P] Add the public input export stubs in `src/index.js` for `InputController` and `InputError` per `contracts/input-api.md`, without importing renderer, scene, entity or physics modules
+- [ ] T003 [P] Verify `src/index.js` needs no Setup change and leave its imports untouched; public input exports (`InputController`, `InputError`) are added in T009 after the `InputController` skeleton exists, per `contracts/input-api.md`
 
 ---
 
@@ -41,8 +41,8 @@
 - [ ] T005 [P] Implement binding normalization and validation in `src/input/BindingSet.js`, honoring `data-model.md` `Action.name`, `Action.controls`, `Action.keyboardOnly`, `Binding Set.actions`, `Binding Set.keyboardOnly`, `Binding Set.normalized` and `Validation Diagnostic.code`, `Validation Diagnostic.message`, `Validation Diagnostic.field`
 - [ ] T006 [P] Implement ordered event buffering in `src/input/InputEventQueue.js` per `data-model.md` `Input Event.kind`, `Input Event.control`, `Input Event.sequence` and `Input Event.position`, using sequence order and never timestamps per R-009
 - [ ] T007 [P] Implement the frozen snapshot builder in `src/input/InputSnapshot.js` per `data-model.md` `Input Snapshot.state`, `Input Snapshot.actions`, `Input Snapshot.pointer`, `Input Snapshot.touches` and `Action.active`, `Action.pressed`, `Action.released`, using the field set in `contracts/snapshot.md`
-- [ ] T008 [P] Implement `tests/fakes/FakeEventSource.js` and `tests/fakes/FakeInputSurface.js` with the members and deterministic event options defined in `contracts/testability.md`
-- [ ] T009 Wire the public input surface from `src/input/InputController.js` through `src/index.js` so that `input-api.md` exports resolve while all engine and feature 001 tests continue to pass
+- [ ] T008 [P] Implement `tests/fakes/FakeEventSource.js` and `tests/fakes/FakeInputSurface.js` with the members and deterministic event options defined in `contracts/testability.md`, including an injectable `capabilities` set that can omit a required facility for R-015 tests
+- [ ] T009 Create a minimal `src/input/InputController.js` skeleton (constructor storing the normalized binding set from `src/input/BindingSet.js` and state `DETACHED` per `data-model.md` Lifecycle State) and export `InputController` and `InputError` from `src/index.js` per `contracts/input-api.md`; keep all engine and feature 001 tests passing
 
 **Checkpoint**: Foundation ready — user story implementation can now begin.
 
@@ -63,7 +63,7 @@
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implement `InputController` construction, read-only `state` and `snapshot` properties and `beginCycle()` publishing in `src/input/InputController.js`, using `data-model.md` `Input Snapshot.state`, `Input Snapshot.cycleNumber` and the `DETACHED` value of `data-model.md` Lifecycle State
+- [ ] T012 [US1] Complete the T009 `src/input/InputController.js` skeleton with read-only `state` and `snapshot` properties and `beginCycle()` publishing, using `data-model.md` `Input Snapshot.state`, `Input Snapshot.cycleNumber` and the `DETACHED` value of `data-model.md` Lifecycle State
 - [ ] T013 [US1] Implement `src/input/InputController.js` diagnostics exposing active bindings, bound controls and snapshot fields per FR-019 and `contracts/input-api.md`
 - [ ] T014 [US1] Verify in `src/input/InputController.js` that a published snapshot survives new events and external writes without mutating controller state, per `contracts/snapshot.md`
 
@@ -171,12 +171,12 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T033 [P] [US6] Write `tests/unit/lifecycle-input.test.js` covering all `data-model.md` Lifecycle State transitions, listener counts and terminal disposal errors per FR-014, FR-015 and FR-016
-- [ ] T034 [P] [US6] Write `tests/integration/input-engine.test.js` verifying `attachInput()` registration, lifecycle mapping and frame order per `contracts/engine-integration.md`
+- [ ] T033 [P] [US6] Write `tests/unit/lifecycle-input.test.js` covering all `data-model.md` Lifecycle State transitions, listener counts, terminal disposal errors and `CAPABILITY_UNAVAILABLE` from `attach()` with the missing facility named per FR-014, FR-015, FR-016 and R-015
+- [ ] T034 [P] [US6] Write `tests/integration/input-engine.test.js` verifying `attachInput()` registration, lifecycle mapping and frame order per `contracts/engine-integration.md`, including a failed engine `initialize()` that leaves input `DETACHED`
 
 ### Implementation for User Story 6
 
-- [ ] T035 [US6] Implement `attach()`, `suspend()`, `resume()` and `dispose()` in `src/input/InputController.js` per `data-model.md` Lifecycle State and R-011, rejecting invalid states with codes from `contracts/errors.md`
+- [ ] T035 [US6] Implement `attach()`, `suspend()`, `resume()` and `dispose()` in `src/input/InputController.js` per `data-model.md` Lifecycle State and R-011; in `attach()`, detect required platform facilities through the injected sources and reject with `CAPABILITY_UNAVAILABLE` naming the missing facility per R-015 and `contracts/errors.md`
 - [ ] T036 [US6] Add `attachInput(controller)` to `src/engine/Engine.js` and lifecycle mapping for initialize, start, pause, resume, stop and dispose per `contracts/engine-integration.md`, without adding a configuration key
 - [ ] T037 [US6] Add `beginCycle()` immediately before the update hook in `src/engine/GameLoop.js`, keeping feature 001 behavior identical when no controller is attached per `contracts/engine-integration.md`
 
@@ -212,7 +212,7 @@
 
 - [ ] T042 [P] Create `examples/input-demo/index.html` and `examples/input-demo/main.js` using only the public API from `contracts/input-api.md`, showing keyboard, pointer and touch actions plus pause and dispose controls
 - [ ] T043 [P] Document input setup, bindings, lifecycle and Docker validation commands in `README.md` using `quickstart.md` as the reference
-- [ ] T044 Implement `tests/integration/input-soak.test.js` running 10,000 cycles with 50 configured actions to verify once-only edges, bounded processing time under 1 percent of frame time and stable allocation counts per SC-008 and `contracts/testability.md`
+- [ ] T044 Implement `tests/integration/input-soak.test.js` running 10,000 cycles with 50 configured actions to verify once-only edges, mean per-cycle input processing under 0.167 ms (1 percent of the 16.67 ms frame budget in SC-008) and stable allocation counts per `contracts/testability.md`
 - [ ] T045 Audit `src/input/` and `src/index.js` to confirm zero runtime dependencies and no imports from renderer, physics, scene or entity modules, per FR-018 and the constitution
 - [ ] T046 Run full validation from `quickstart.md`: `docker compose run --rm engine-tests npm test`, the soak test, syntax checks and HTTP checks for `examples/input-demo/` using the existing `scripts/serve.js`
 

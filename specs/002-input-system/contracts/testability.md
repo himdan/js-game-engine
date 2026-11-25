@@ -15,6 +15,7 @@ real devices or wall-clock timing.
 | Deliver | `flush()` | Delivers queued events in sequence order to registered listeners |
 | Listener count | `listenerCount` | Number of currently registered listeners |
 | Clear | `clear()` | Removes all buffered events without changing listeners |
+| Capabilities | `capabilities` | Injectable set of available platform facilities; omitting a required facility makes `attach()` reject with `CAPABILITY_UNAVAILABLE` |
 
 Options carry raw position data and touch identifiers. Timestamps are never used for
 ordering.

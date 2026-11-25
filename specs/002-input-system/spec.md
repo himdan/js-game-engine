@@ -247,7 +247,7 @@ contact. End both contacts and verify all state clears.
 - **SC-005**: 100% of invalid binding configurations are rejected with an error containing a stable code, a human-readable message and the offending field or control name.
 - **SC-006**: Pointer positions match expected logical surface coordinates within 1 pixel in 100% of scaling scenarios.
 - **SC-007**: Two or more simultaneous touch contacts are tracked without cross-talk in 100% of trials.
-- **SC-008**: Input processing adds under 1 percent of the available frame time at the engine's default cadence with 50 configured actions.
+- **SC-008**: At the engine's default cadence of 60 fps (16.67 ms per frame), input processing adds under 1 percent of total frame time (under 0.167 ms per cycle) with 50 configured actions, measured as the mean over 10,000 cycles.
 - **SC-009**: After disposal, 0 callbacks remain registered and 0 events are processed in every verified scenario.
 - **SC-010**: A developer can bind and use an action without modifying game logic in 100% of remapping scenarios.
 - **SC-011**: In 100% of export-and-import round trips, the restored binding set activates exactly the same actions and controls as the original.
