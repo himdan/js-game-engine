@@ -15,6 +15,9 @@
 - Q: Should activation support a stack of suspended overlay scenes, or keep one current scene? → A: A flat registry with exactly one active scene; overlay stacks are a later increment.
 - Q: What should happen when a scene's entry notification fails? → A: Activation is atomic — the previous scene is restored as active and the failed scene is not left partially entered.
 - Q: Should scenes own game objects and components in this increment? → A: No — scenes are opaque containers; entities, components and transforms are introduced separately.
+- Q: When a scene stops being active, what state should it be in? → A: Suspended, and it can be reactivated later with its state preserved.
+- Q: What should happen when a scene switch is requested while the engine is paused? → A: Reject it with a stable error and leave the active scene unchanged.
+- Q: If a scene's update or render notification fails during a frame? → A: Skip the rest of that frame's scene notifications and continue with later frames.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -87,7 +90,7 @@ to the same scene, and that no scene receives notifications after disposal.
 2. **Given** a suspended scene after a pause, **When** the engine resumes, **Then** the same scene becomes active again without a new registration.
 3. **Given** a running game, **When** the engine stops, **Then** the active scene is suspended and no further frames notify it.
 4. **Given** a registered scene, **When** the engine is disposed, **Then** all scenes are disposed and later operations on them are rejected.
-5. **Given** a scene suspended by pause, **When** a switch is requested while paused, **Then** the switch is deferred or rejected deterministically and no frame notification occurs while paused.
+5. **Given** a scene suspended by pause, **When** a switch is requested while paused, **Then** the switch is rejected with a stable error, the active scene is unchanged, and no frame notification occurs while paused.
 
 ---
 
@@ -166,8 +169,8 @@ other scenes remain usable, and after manager disposal no scene can be activated
 
 - Switching to the already active scene must not exit, re-enter, or produce a transition record.
 - A scene registered while another is active must not change which scene is active.
-- A switch requested while paused must have one documented outcome and must never deliver frame notifications while paused.
-- A notification that throws must not leave two scenes active or a half-entered scene current.
+- A switch requested while paused is rejected with a stable error, leaves the active scene unchanged, and never delivers a frame notification while paused.
+- A notification that throws must not leave two scenes active or a half-entered scene current. A failing frame notification skips the rest of that frame's scene notifications but does not suspend the active scene or stop later frames, and the failure is observable.
 - A scene disposed while active must leave no active scene and must not be re-entered by a later frame.
 - Duplicate scene names, unknown names and operations after disposal are rejected without mutating state.
 - A manager with no registered scenes still supports frame execution as a no-op.
@@ -180,29 +183,30 @@ other scenes remain usable, and after manager disposal no scene can be activated
 
 - **FR-001**: The system MUST allow a developer to register a scene under a unique, non-empty name and list all registered scene names.
 - **FR-002**: The system MUST allow exactly one registered scene to be active at a time and MUST report no active scene when none has been activated.
-- **FR-003**: A scene switch MUST notify the outgoing scene of exit before notifying the incoming scene of entry, and MUST NOT leave both active at any observable point.
+- **FR-003**: A scene switch MUST notify the outgoing scene of exit before notifying the incoming scene of entry, MUST place the outgoing scene in the suspended state, and MUST NOT leave both active at any observable point.
 - **FR-004**: Requesting activation of the already active scene MUST be a no-op with no entry or exit notification.
 - **FR-005**: A scene activation MUST use a flat registry with one current scene; overlay stacks MUST NOT be introduced in this increment.
 - **FR-006**: Each engine frame MUST deliver at most one update notification followed by at most one render notification, and only to the active scene.
 - **FR-007**: Frames within which no scene is active MUST produce no scene notifications.
-- **FR-008**: Pausing the engine MUST suspend the active scene and stop all scene frame notifications; resuming MUST restore the same scene as active.
+- **FR-008**: Pausing the engine MUST suspend the active scene and stop all scene frame notifications; resuming MUST restore the same scene as active. A switch requested while paused MUST be rejected with a stable error and MUST NOT change the active scene.
 - **FR-009**: Stopping the engine MUST suspend the active scene, and disposing the engine MUST dispose every registered scene exactly once.
 - **FR-010**: Disposing a scene or manager MUST be terminal, and all later operations on that object MUST be rejected.
 - **FR-011**: Every rejected operation MUST report a stable code, a readable message and the scene name or field that caused the rejection.
 - **FR-012**: Registering a duplicate name, activating an unknown name, and operating on a disposed object MUST be rejected without changing scene state.
 - **FR-013**: A switch requested from inside a scene notification MUST be rejected with a stable code instead of starting a nested transition.
 - **FR-014**: A failed entry notification MUST be reported and MUST restore the previous scene as active, leaving no partially entered scene current.
-- **FR-015**: Diagnostics MUST expose the registered scene names, the active scene if any, and the outcome of the latest attempted transition.
+- **FR-015**: Diagnostics MUST expose the registered scene names, the active scene if any, the outcome of the latest attempted transition, and the latest scene notification failure if any.
 - **FR-016**: Diagnostics MUST be observational only and MUST NOT alter lifecycle state or trigger notifications.
 - **FR-017**: The system MUST NOT include game-specific scenes, content or behavior, and MUST NOT require a developer to modify the engine to add a scene.
 - **FR-018**: Scene behavior MUST remain independent of any rendering backend and MUST receive frame timing from the engine rather than obtaining it directly.
 - **FR-019**: Scenes MUST be opaque containers in this increment; entities, components and transforms MUST NOT be defined by scene management.
 - **FR-020**: All scene behavior MUST be verifiable with injected deterministic timing and without a real browser, real wall-clock time or a rendering surface.
 - **FR-021**: The scene subsystem MUST add no runtime dependencies and MUST NOT require network access for testing or validation.
+- **FR-022**: A failure in a scene's update or render notification MUST be contained to that frame: remaining scene notifications in the frame are skipped, the engine loop continues, the same scene stays active, and the failure is observable in diagnostics.
 
 ### Key Entities *(include if feature involves data)*
 
-- **Scene**: A named, independently disposable part of a game with observable lifecycle state (registered, active, suspended or disposed) and notifications for entry, exit, update and render.
+- **Scene**: A named, independently disposable part of a game with observable lifecycle state (registered, active, suspended or disposed). A scene that stops being active becomes suspended and can be activated again with its state preserved. Scenes have notifications for entry, exit, update and render.
 - **Scene Manager**: The registry and lifecycle owner that enforces one active scene, performs switches and maps engine lifecycle changes to scenes.
 - **Transition**: A recorded change of active scene with an outgoing scene, an incoming scene, an order of notifications and an outcome of success or rejection.
 - **Frame Handoff**: The single update-then-render notification delivered to the active scene for one engine frame, carrying engine-supplied timing only.
