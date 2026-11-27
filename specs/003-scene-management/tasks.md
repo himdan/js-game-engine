@@ -58,15 +58,15 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T010 [P] [US1] Write `tests/unit/scenes.test.js` covering registration, unique non-empty names, name listing, first activation, switch order, outgoing suspension, no-op reactivation and duplicate/unknown/empty-name errors, citing `data-model.md` `Scene.name`, `Scene.state`, `SceneManager._registry`, `SceneManager._activeScene`, `TransitionRecord.sequence`, `TransitionRecord.from`, `TransitionRecord.to`, `TransitionRecord.order` and `TransitionRecord.outcome`, plus `contracts/errors.md`
-- [ ] T011 [P] [US1] Write `tests/integration/scene-transitions.test.js` using `tests/fakes/FakeScene.js` to verify exit-before-enter order, one active scene at every observed step and registration while active, verifying SC-001 and SC-002 per `contracts/testability.md`
+- [X] T010 [P] [US1] Write `tests/unit/scenes.test.js` covering registration, unique non-empty names, name listing, first activation, switch order, outgoing suspension, no-op reactivation and duplicate/unknown/empty-name errors, citing `data-model.md` `Scene.name`, `Scene.state`, `SceneManager._registry`, `SceneManager._activeScene`, `TransitionRecord.sequence`, `TransitionRecord.from`, `TransitionRecord.to`, `TransitionRecord.order` and `TransitionRecord.outcome`, plus `contracts/errors.md`
+- [X] T011 [P] [US1] Write `tests/integration/scene-transitions.test.js` using `tests/fakes/FakeScene.js` to verify exit-before-enter order, one active scene at every observed step and registration while active, verifying SC-001 and SC-002 per `contracts/testability.md`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Complete registration and name listing in `src/scene/SceneManager.js`, citing `data-model.md` `Scene.name`, `Scene.owner` and `SceneManager._registry`; reject duplicate, disposed and invalid names with codes from `contracts/errors.md` and never change the active scene
-- [ ] T013 [US1] Implement `activate(name, timing)` in `src/scene/SceneManager.js` with exit-before-enter order, outgoing suspension, incoming activation, same-active no-op and transition recording, citing `data-model.md` `Scene.state`, `SceneManager._activeScene`, `SceneManager._notifying`, `SceneManager._lastTiming`, `TransitionRecord.sequence`, `TransitionRecord.from`, `TransitionRecord.to`, `TransitionRecord.order`, `TransitionRecord.outcome` and `TransitionRecord.restored` per R-003
-- [ ] T014 [US1] Add registration and activation error reporting in `src/scene/SceneManager.js`, using `INVALID_SCENE_NAME`, `DUPLICATE_SCENE_NAME`, `UNKNOWN_SCENE` and `SCENE_DISPOSED` with `field` set to the offending name per `contracts/errors.md`
-- [ ] T015 [US1] Verify in `src/scene/SceneManager.js` that registering while active and reactivating the already active scene leave `SceneManager._activeScene`, `Scene.state` and `TransitionRecord.sequence` unchanged per the spec Edge Cases section
+- [X] T012 [US1] Complete registration and name listing in `src/scene/SceneManager.js`, citing `data-model.md` `Scene.name`, `Scene.owner` and `SceneManager._registry`; reject duplicate, disposed and invalid names with codes from `contracts/errors.md` and never change the active scene
+- [X] T013 [US1] Implement `activate(name, timing)` in `src/scene/SceneManager.js` with exit-before-enter order, outgoing suspension, incoming activation, same-active no-op and transition recording, citing `data-model.md` `Scene.state`, `SceneManager._activeScene`, `SceneManager._notifying`, `SceneManager._lastTiming`, `TransitionRecord.sequence`, `TransitionRecord.from`, `TransitionRecord.to`, `TransitionRecord.order`, `TransitionRecord.outcome` and `TransitionRecord.restored` per R-003
+- [X] T014 [US1] Add registration and activation error reporting in `src/scene/SceneManager.js`, using `INVALID_SCENE_NAME`, `DUPLICATE_SCENE_NAME`, `UNKNOWN_SCENE` and `SCENE_DISPOSED` with `field` set to the offending name per `contracts/errors.md`
+- [X] T015 [US1] Verify in `src/scene/SceneManager.js` that registering while active and reactivating the already active scene leave `SceneManager._activeScene`, `Scene.state` and `TransitionRecord.sequence` unchanged per the spec Edge Cases section
 
 **Checkpoint**: User Story 1 is fully functional and testable independently.
 
