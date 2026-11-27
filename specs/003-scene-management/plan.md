@@ -123,14 +123,19 @@ tests/
 ├── fakes/
 │   └── FakeScene.js            # Records notification order without timing or rendering
 ├── unit/
-│   ├── scene.test.js
-│   ├── transitions.test.js
-│   ├── diagnostics.test.js
-│   └── errors.test.js
+│   ├── scenes.test.js
+│   ├── frame-handoff.test.js
+│   ├── scene-lifecycle.test.js
+│   ├── scene-errors.test.js
+│   ├── diagnostics-scene.test.js
+│   └── scene-disposal.test.js
 └── integration/
+    ├── scene-transitions.test.js
+    ├── scene-frame.test.js
     ├── scene-engine.test.js
-    ├── scene-lifecycle.test.js
     ├── scene-failures.test.js
+    ├── scene-diagnostics.test.js
+    ├── scene-disposal-engine.test.js
     └── scene-soak.test.js
 
 examples/

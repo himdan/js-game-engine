@@ -87,7 +87,7 @@
 
 ### Implementation for User Story 2
 
-- [ ] T018 [US2] Implement `update(timing)` in `src/scene/SceneManager.js` with finite `timing.frameNumber` validation, per-frame deduplication, active-scene update and timing forwarding by identity, citing `data-model.md` `SceneManager._frameNumber`, `SceneManager._lastTiming`, `SceneManager._skipRenderFrame` and all `TimingRecord` fields; reject invalid timing with `INVALID_TIMING` per `contracts/errors.md`
+- [ ] T018 [US2] Implement `update(timing)` in `src/scene/SceneManager.js` with finite `timing.frameNumber` validation, per-frame deduplication, active-scene update and timing forwarding by identity, citing `data-model.md` `SceneManager._frameNumber`, `SceneManager._lastTiming`, `SceneManager._skipRenderFrame`, `TimingRecord.frameNumber`, `TimingRecord.deltaTime`, `TimingRecord.timestamp`, `TimingRecord.elapsedRuntime` and `TimingRecord.fps`; reject invalid timing with `INVALID_TIMING` per `contracts/errors.md`
 - [ ] T019 [US2] Implement `render()` in `src/scene/SceneManager.js` to deliver the same frame's timing to the active scene unless update failed for that frame, citing `data-model.md` `SceneManager._skipRenderFrame`, `NotificationRecord.notification`, `NotificationRecord.scene` and `NotificationRecord.timing` per `contracts/lifecycle.md`
 - [ ] T020 [US2] Add `setScenes(manager)` and optional scene handoffs in `src/engine/GameLoop.js`, placing update after the game update hook and render after `renderer.beginFrame()` but before the game render hook, keeping feature 001 behavior identical when no manager is attached per `contracts/engine-integration.md`
 
@@ -134,9 +134,9 @@
 ### Implementation for User Story 4
 
 - [ ] T028 [US4] Complete validation and error prioritization in `src/scene/SceneManager.js` and `src/scene/Scene.js`, implementing `SCENE_PAUSED`, `MANAGER_DISPOSED`, `INVALID_TRANSITION`, `REENTRANT_NOTIFICATION` and `INVALID_TIMING` with `field` and `details` rules from `contracts/errors.md`
-- [ ] T029 [US4] Implement atomic rollback for `onExit` and `onEnter` failures in `src/scene/SceneManager.js`, restoring the previous active scene without a compensating re-entry notification and recording `outcome`, `code`, `phase`, `field` and `restored` in `TransitionRecord` per R-003 and FR-014
+- [ ] T029 [US4] Implement atomic rollback for `onExit` and `onEnter` failures in `src/scene/SceneManager.js`, restoring the previous active scene without a compensating re-entry notification and citing `data-model.md` `TransitionRecord.outcome`, `TransitionRecord.code`, `TransitionRecord.phase`, `TransitionRecord.field` and `TransitionRecord.restored` per R-003 and FR-014
 - [ ] T030 [US4] Enforce the reentrancy guard in `src/scene/SceneManager.js` and `src/scene/Scene.js` around every notification, rejecting nested mutating operations without changing `SceneManager._notifying`, `SceneManager._activeScene` or `Scene.state`, per FR-013
-- [ ] T031 [US4] Contain `onUpdate`, `onRender` and `onDispose` failures in `src/scene/SceneManager.js`, setting `SceneManager._skipRenderFrame`, recording all `FailureRecord` fields from `data-model.md`, returning normally and leaving the active scene unchanged per FR-022
+- [ ] T031 [US4] Contain `onUpdate`, `onRender` and `onDispose` failures in `src/scene/SceneManager.js`, citing `data-model.md` `SceneManager._skipRenderFrame`, `FailureRecord.code`, `FailureRecord.message`, `FailureRecord.phase`, `FailureRecord.field`, `FailureRecord.notification` and `FailureRecord.frameNumber`; return normally and leave the active scene unchanged per FR-022
 
 **Checkpoint**: User Stories 1–4 work independently.
 
@@ -158,7 +158,7 @@
 ### Implementation for User Story 5
 
 - [ ] T034 [US5] Complete `src/scene/SceneDiagnostics.js` to build frozen snapshots from `DiagnosticsSnapshot.state`, `DiagnosticsSnapshot.sceneNames`, `DiagnosticsSnapshot.activeScene`, `DiagnosticsSnapshot.lastTransition` and `DiagnosticsSnapshot.lastNotificationFailure`, citing every corresponding `data-model.md` field and `contracts/diagnostics.md`
-- [ ] T035 [US5] Wire `manager.diagnostics` in `src/scene/SceneManager.js` to a cached frozen snapshot using `SceneManager._diagnosticsCache`, `SceneManager._lastTransition` and `SceneManager._lastFailure`, invalidating only on observable change per FR-016
+- [ ] T035 [US5] Wire `manager.diagnostics` in `src/scene/SceneManager.js` to a cached frozen snapshot, citing `data-model.md` `SceneManager._diagnosticsCache`, `SceneManager._lastTransition` and `SceneManager._lastFailure`; invalidate only on observable change per FR-016
 - [ ] T036 [US5] Ensure diagnostics in `src/scene/SceneDiagnostics.js` remain readable after manager disposal with `DISPOSED` state, empty scene names and no active scene, while retaining the latest transition and failure per `contracts/diagnostics.md`
 
 **Checkpoint**: User Stories 1–5 work independently.
@@ -176,7 +176,7 @@
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
 - [ ] T037 [P] [US6] Write `tests/unit/scene-disposal.test.js` covering inactive and active scene disposal, unaffected siblings, name tombstones, exactly-once `onDispose`, manager disposal and fresh-manager state, citing `data-model.md` `Scene.disposeCalls`, `Scene.state`, `Scene.owner`, `SceneManager._registry` and `SceneManager.state`
-- [ ] T038 [P] [US6] Write `tests/integration/scene-disposal-engine.test.js` verifying engine disposal maps to manager disposal, no later frames, terminal manager operations and zero runtime listeners per `contracts/lifecycle.md` and SC-007
+- [ ] T038 [P] [US6] Write `tests/integration/scene-disposal-engine.test.js` verifying engine disposal maps to manager disposal, no later frames, terminal manager operations and no retained scene notifications or callbacks per `contracts/lifecycle.md` and SC-007
 
 ### Implementation for User Story 6
 
