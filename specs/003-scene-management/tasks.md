@@ -25,9 +25,9 @@
 
 **Purpose**: Create the module layout and verify the Docker-only environment without adding dependencies.
 
-- [ ] T001 Create scene module directory and canonical state vocabularies in `src/scene/config.js`, covering `data-model.md` `Scene.state` and `SceneManager.state`; add no runtime dependencies
-- [ ] T002 [P] Verify `compose.yaml`, `package.json` and `scripts/serve.js` run the existing test and demo commands from `quickstart.md` unchanged; record no new npm packages in `package.json`
-- [ ] T003 [P] Verify `src/index.js` needs no Setup change and leave its imports untouched; public scene exports are added in T009 after the skeleton exists, per `contracts/scene-api.md`
+- [X] T001 Create scene module directory and canonical state vocabularies in `src/scene/config.js`, covering `data-model.md` `Scene.state` and `SceneManager.state`; add no runtime dependencies
+- [X] T002 [P] Verify `compose.yaml`, `package.json` and `scripts/serve.js` run the existing test and demo commands from `quickstart.md` unchanged; record no new npm packages in `package.json`
+- [X] T003 [P] Verify `src/index.js` needs no Setup change and leave its imports untouched; public scene exports are added in T009 after the skeleton exists, per `contracts/scene-api.md`
 
 ---
 
@@ -37,12 +37,12 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T004 Implement `src/errors/SceneError.js` with the stable codes from `contracts/errors.md`, extending the `EngineError` shape in `src/errors/EngineError.js` and carrying `code`, `message`, `phase`, optional `field` and optional `details` per R-007
-- [ ] T005 [P] Implement the `Scene` skeleton in `src/scene/Scene.js`, honoring `data-model.md` `Scene.name`, `Scene.notifications`, `Scene.state`, `Scene.owner` and `Scene.disposeCalls`; validate names and store injected callbacks per `contracts/scene-api.md`
-- [ ] T006 [P] Implement the frozen snapshot builder skeleton in `src/scene/SceneDiagnostics.js`, honoring `data-model.md` `DiagnosticsSnapshot.state`, `DiagnosticsSnapshot.sceneNames`, `DiagnosticsSnapshot.activeScene`, `DiagnosticsSnapshot.lastTransition` and `DiagnosticsSnapshot.lastNotificationFailure` per `contracts/diagnostics.md`
-- [ ] T007 [P] Implement `tests/fakes/FakeScene.js` with the members and deterministic logging behavior defined in `contracts/testability.md`, including shared sequence logs, injected failures, extra hooks and a `disposeCalls` counter
-- [ ] T008 Create a minimal `src/scene/SceneManager.js` skeleton with constructor state `DETACHED`, an empty ordered registry and internal active identity, honoring `data-model.md` `SceneManager.state`, `SceneManager._registry` and `SceneManager._activeScene` per R-001; do not implement activation or frame handoff yet
-- [ ] T009 Export `Scene`, `SceneManager`, `SceneState`, `ManagerState`, `SceneDiagnostics`, `SceneError` and `SCENE_ERROR_CODES` from `src/index.js` per `contracts/scene-api.md`; keep all feature 001 and 002 tests passing
+- [X] T004 Implement `src/errors/SceneError.js` with the stable codes from `contracts/errors.md`, extending the `EngineError` shape in `src/errors/EngineError.js` and carrying `code`, `message`, `phase`, optional `field` and optional `details` per R-007
+- [X] T005 [P] Implement the `Scene` skeleton in `src/scene/Scene.js`, honoring `data-model.md` `Scene.name`, `Scene.notifications`, `Scene.state`, `Scene.owner` and `Scene.disposeCalls`; validate names and store injected callbacks per `contracts/scene-api.md`
+- [X] T006 [P] Implement the frozen snapshot builder skeleton in `src/scene/SceneDiagnostics.js`, honoring `data-model.md` `DiagnosticsSnapshot.state`, `DiagnosticsSnapshot.sceneNames`, `DiagnosticsSnapshot.activeScene`, `DiagnosticsSnapshot.lastTransition` and `DiagnosticsSnapshot.lastNotificationFailure` per `contracts/diagnostics.md`
+- [X] T007 [P] Implement `tests/fakes/FakeScene.js` with the members and deterministic logging behavior defined in `contracts/testability.md`, including shared sequence logs, injected failures, extra hooks and a `disposeCalls` counter
+- [X] T008 Create a minimal `src/scene/SceneManager.js` skeleton with constructor state `DETACHED`, an empty ordered registry and internal active identity, honoring `data-model.md` `SceneManager.state`, `SceneManager._registry` and `SceneManager._activeScene` per R-001; do not implement activation or frame handoff yet
+- [X] T009 Export `Scene`, `SceneManager`, `SceneState`, `ManagerState`, `SceneDiagnostics`, `SceneError` and `SCENE_ERROR_CODES` from `src/index.js` per `contracts/scene-api.md`; keep all feature 001 and 002 tests passing
 
 **Checkpoint**: Foundation ready — user story implementation can now begin.
 

@@ -3,3 +3,8 @@ export { EngineError, ERROR_CODES } from './errors/EngineError.js';
 export { LifecycleState } from './engine/LifecycleState.js';
 export { InputController, InputState } from './input/InputController.js';
 export { InputError, INPUT_ERROR_CODES } from './errors/InputError.js';
+export { Scene } from './scene/Scene.js';
+export { SceneManager } from './scene/SceneManager.js';
+export { SceneState, ManagerState } from './scene/config.js';
+export { SceneDiagnostics } from './scene/SceneDiagnostics.js';
+export { SceneError, SCENE_ERROR_CODES } from './errors/SceneError.js';
