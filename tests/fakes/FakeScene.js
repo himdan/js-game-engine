@@ -37,7 +37,9 @@ export class FakeScene extends Scene {
   }
 
   notificationCount(notification) {
-    return this._fakeState.log.filter((entry) => entry.notification === notification).length;
+    return this._fakeState.log.filter(
+      (entry) => entry.notification === notification && entry.scene === this.name
+    ).length;
   }
 
   failOn(notification, error, options = {}) {

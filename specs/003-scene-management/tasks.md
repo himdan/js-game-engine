@@ -82,14 +82,14 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T016 [P] [US2] Write `tests/unit/frame-handoff.test.js` covering update-before-render order, timing identity, duplicate `frameNumber` no-op and empty-manager behavior, citing `data-model.md` `TimingRecord.frameNumber`, `TimingRecord.deltaTime`, `TimingRecord.timestamp`, `TimingRecord.elapsedRuntime`, `TimingRecord.fps`, `NotificationRecord.notification`, `NotificationRecord.scene` and `NotificationRecord.timing`
-- [ ] T017 [P] [US2] Write `tests/integration/scene-frame.test.js` using `tests/fakes/FakeScene.js` to verify only the active scene is notified across frames, a switch between frames affects the next frame and no active scene produces zero notifications, per FR-006, FR-007 and SC-004
+- [X] T016 [P] [US2] Write `tests/unit/frame-handoff.test.js` covering update-before-render order, timing identity, duplicate `frameNumber` no-op and empty-manager behavior, citing `data-model.md` `TimingRecord.frameNumber`, `TimingRecord.deltaTime`, `TimingRecord.timestamp`, `TimingRecord.elapsedRuntime`, `TimingRecord.fps`, `NotificationRecord.notification`, `NotificationRecord.scene` and `NotificationRecord.timing`
+- [X] T017 [P] [US2] Write `tests/integration/scene-frame.test.js` using `tests/fakes/FakeScene.js` to verify only the active scene is notified across frames, a switch between frames affects the next frame and no active scene produces zero notifications, per FR-006, FR-007 and SC-004
 
 ### Implementation for User Story 2
 
-- [ ] T018 [US2] Implement `update(timing)` in `src/scene/SceneManager.js` with finite `timing.frameNumber` validation, per-frame deduplication, active-scene update and timing forwarding by identity, citing `data-model.md` `SceneManager._frameNumber`, `SceneManager._lastTiming`, `SceneManager._skipRenderFrame`, `TimingRecord.frameNumber`, `TimingRecord.deltaTime`, `TimingRecord.timestamp`, `TimingRecord.elapsedRuntime` and `TimingRecord.fps`; reject invalid timing with `INVALID_TIMING` per `contracts/errors.md`
-- [ ] T019 [US2] Implement `render()` in `src/scene/SceneManager.js` to deliver the same frame's timing to the active scene unless update failed for that frame, citing `data-model.md` `SceneManager._skipRenderFrame`, `NotificationRecord.notification`, `NotificationRecord.scene` and `NotificationRecord.timing` per `contracts/lifecycle.md`
-- [ ] T020 [US2] Add `setScenes(manager)` and optional scene handoffs in `src/engine/GameLoop.js`, placing update after the game update hook and render after `renderer.beginFrame()` but before the game render hook, keeping feature 001 behavior identical when no manager is attached per `contracts/engine-integration.md`
+- [X] T018 [US2] Implement `update(timing)` in `src/scene/SceneManager.js` with finite `timing.frameNumber` validation, per-frame deduplication, active-scene update and timing forwarding by identity, citing `data-model.md` `SceneManager._frameNumber`, `SceneManager._lastTiming`, `SceneManager._skipRenderFrame`, `TimingRecord.frameNumber`, `TimingRecord.deltaTime`, `TimingRecord.timestamp`, `TimingRecord.elapsedRuntime` and `TimingRecord.fps`; reject invalid timing with `INVALID_TIMING` per `contracts/errors.md`
+- [X] T019 [US2] Implement `render()` in `src/scene/SceneManager.js` to deliver the same frame's timing to the active scene unless update failed for that frame, citing `data-model.md` `SceneManager._skipRenderFrame`, `NotificationRecord.notification`, `NotificationRecord.scene` and `NotificationRecord.timing` per `contracts/lifecycle.md`
+- [X] T020 [US2] Add `setScenes(manager)` and optional scene handoffs in `src/engine/GameLoop.js`, placing update after the game update hook and render after `renderer.beginFrame()` but before the game render hook, keeping feature 001 behavior identical when no manager is attached per `contracts/engine-integration.md`
 
 **Checkpoint**: User Stories 1 and 2 both work independently.
 

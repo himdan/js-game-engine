@@ -8,6 +8,7 @@ export class GameLoop {
     this._backgroundColor = backgroundColor;
     this._onError = onError;
     this._input = null;
+    this._scenes = null;
     this._update = null;
     this._render = null;
     this._handle = null;
@@ -23,6 +24,10 @@ export class GameLoop {
 
   setInput(controller) {
     this._input = controller ?? null;
+  }
+
+  setScenes(manager) {
+    this._scenes = manager ?? null;
   }
 
   start() {
@@ -64,8 +69,10 @@ export class GameLoop {
       const record = this._time.tick(timestamp);
       phase = 'update';
       this._update?.(record);
+      this._scenes?.update(record);
       phase = 'render';
       this._renderer.beginFrame(this._backgroundColor);
+      this._scenes?.render();
       this._render?.(record);
       this._renderer.endFrame();
       this._schedule();

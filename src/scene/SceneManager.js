@@ -16,6 +16,7 @@ export class SceneManager {
     this._notifying = false;
     this._notificationName = null;
     this._frameNumber = null;
+    this._renderedFrame = null;
     this._skipRenderFrame = null;
     this._lastTiming = null;
     this._lastTransition = null;
@@ -211,6 +212,86 @@ export class SceneManager {
       outcome: 'success'
     });
     return this;
+  }
+
+  update(timing) {
+    this._assertReentrant('update');
+    this._assertNotDisposed('update');
+    if (this._state === ManagerState.SUSPENDED) {
+      throw this._error('Cannot update scenes while paused', {
+        code: SCENE_ERROR_CODES.SCENE_PAUSED,
+        phase: 'update',
+        field: 'state'
+      });
+    }
+    if (timing === null || typeof timing !== 'object' || !Number.isFinite(timing.frameNumber)) {
+      throw this._error('Frame timing requires a finite frameNumber', {
+        code: SCENE_ERROR_CODES.INVALID_TIMING,
+        phase: 'update',
+        field: 'frameNumber'
+      });
+    }
+    if (this._frameNumber === timing.frameNumber) {
+      return;
+    }
+
+    this._frameNumber = timing.frameNumber;
+    this._renderedFrame = null;
+    this._skipRenderFrame = null;
+    this._lastTiming = timing;
+
+    const scene = this._activeScene;
+    if (scene === null) {
+      return;
+    }
+    try {
+      this._notify(scene, 'onUpdate', timing);
+    } catch (error) {
+      this._recordFailure(scene, 'update', 'onUpdate', error, timing.frameNumber);
+      this._skipRenderFrame = timing.frameNumber;
+    }
+  }
+
+  render() {
+    this._assertReentrant('render');
+    this._assertNotDisposed('render');
+    if (this._state === ManagerState.SUSPENDED) {
+      throw this._error('Cannot render scenes while paused', {
+        code: SCENE_ERROR_CODES.SCENE_PAUSED,
+        phase: 'render',
+        field: 'state'
+      });
+    }
+    if (
+      this._frameNumber === null ||
+      this._renderedFrame === this._frameNumber ||
+      this._skipRenderFrame === this._frameNumber
+    ) {
+      return;
+    }
+    const scene = this._activeScene;
+    if (scene === null) {
+      return;
+    }
+
+    this._renderedFrame = this._frameNumber;
+    try {
+      this._notify(scene, 'onRender', this._lastTiming);
+    } catch (error) {
+      this._recordFailure(scene, 'render', 'onRender', error, this._frameNumber);
+    }
+  }
+
+  _recordFailure(scene, phase, notification, error, frameNumber) {
+    this._lastFailure = SceneDiagnostics.failure({
+      code: SCENE_ERROR_CODES.NOTIFICATION_FAILED,
+      message: failureMessage(error),
+      phase,
+      field: scene.name,
+      notification,
+      frameNumber
+    });
+    this._invalidateDiagnostics();
   }
 
   _notify(scene, notification, timing) {

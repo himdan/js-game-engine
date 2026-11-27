@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Dependency-free JavaScript HTML5 game engine core and lifecycle",
   "scripts": {
-    "test": "node --test tests/unit tests/integration",
+    "test": "node --test --test-concurrency=1 tests/unit tests/integration",
     "serve": "node scripts/serve.js"
   },
   "dependencies": {}
