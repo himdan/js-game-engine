@@ -152,14 +152,14 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T032 [P] [US5] Write `tests/unit/diagnostics-scene.test.js` covering frozen snapshots, nested freeze, no notification or state mutation on read and disposal observability, citing all `data-model.md` `DiagnosticsSnapshot` fields plus `TransitionRecord` and `FailureRecord` fields
-- [ ] T033 [P] [US5] Write `tests/integration/scene-diagnostics.test.js` verifying names, active scene, success and rejection records, latest failure and unchanged `engine.info` keys per `contracts/diagnostics.md` and FR-015/FR-016
+- [X] T032 [P] [US5] Write `tests/unit/diagnostics-scene.test.js` covering frozen snapshots, nested freeze, no notification or state mutation on read and disposal observability, citing all `data-model.md` `DiagnosticsSnapshot` fields plus `TransitionRecord` and `FailureRecord` fields
+- [X] T033 [P] [US5] Write `tests/integration/scene-diagnostics.test.js` verifying names, active scene, success and rejection records, latest failure and unchanged `engine.info` keys per `contracts/diagnostics.md` and FR-015/FR-016
 
 ### Implementation for User Story 5
 
-- [ ] T034 [US5] Complete `src/scene/SceneDiagnostics.js` to build frozen snapshots from `DiagnosticsSnapshot.state`, `DiagnosticsSnapshot.sceneNames`, `DiagnosticsSnapshot.activeScene`, `DiagnosticsSnapshot.lastTransition` and `DiagnosticsSnapshot.lastNotificationFailure`, citing every corresponding `data-model.md` field and `contracts/diagnostics.md`
-- [ ] T035 [US5] Wire `manager.diagnostics` in `src/scene/SceneManager.js` to a cached frozen snapshot, citing `data-model.md` `SceneManager._diagnosticsCache`, `SceneManager._lastTransition` and `SceneManager._lastFailure`; invalidate only on observable change per FR-016
-- [ ] T036 [US5] Ensure diagnostics in `src/scene/SceneDiagnostics.js` remain readable after manager disposal with `DISPOSED` state, empty scene names and no active scene, while retaining the latest transition and failure per `contracts/diagnostics.md`
+- [X] T034 [US5] Complete `src/scene/SceneDiagnostics.js` to build frozen snapshots from `DiagnosticsSnapshot.state`, `DiagnosticsSnapshot.sceneNames`, `DiagnosticsSnapshot.activeScene`, `DiagnosticsSnapshot.lastTransition` and `DiagnosticsSnapshot.lastNotificationFailure`, citing every corresponding `data-model.md` field and `contracts/diagnostics.md`
+- [X] T035 [US5] Wire `manager.diagnostics` in `src/scene/SceneManager.js` to a cached frozen snapshot, citing `data-model.md` `SceneManager._diagnosticsCache`, `SceneManager._lastTransition` and `SceneManager._lastFailure`; invalidate only on observable change per FR-016
+- [X] T036 [US5] Ensure diagnostics in `src/scene/SceneDiagnostics.js` remain readable after manager disposal with `DISPOSED` state, empty scene names and no active scene, while retaining the latest transition and failure per `contracts/diagnostics.md`
 
 **Checkpoint**: User Stories 1–5 work independently.
 
