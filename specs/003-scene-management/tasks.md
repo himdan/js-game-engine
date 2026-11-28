@@ -175,14 +175,14 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T037 [P] [US6] Write `tests/unit/scene-disposal.test.js` covering inactive and active scene disposal, unaffected siblings, name tombstones, exactly-once `onDispose`, manager disposal and fresh-manager state, citing `data-model.md` `Scene.disposeCalls`, `Scene.state`, `Scene.owner`, `SceneManager._registry` and `SceneManager.state`
-- [ ] T038 [P] [US6] Write `tests/integration/scene-disposal-engine.test.js` verifying engine disposal maps to manager disposal, no later frames, terminal manager operations and no retained scene notifications or callbacks per `contracts/lifecycle.md` and SC-007
+- [X] T037 [P] [US6] Write `tests/unit/scene-disposal.test.js` covering inactive and active scene disposal, unaffected siblings, name tombstones, exactly-once `onDispose`, manager disposal and fresh-manager state, citing `data-model.md` `Scene.disposeCalls`, `Scene.state`, `Scene.owner`, `SceneManager._registry` and `SceneManager.state`
+- [X] T038 [P] [US6] Write `tests/integration/scene-disposal-engine.test.js` verifying engine disposal maps to manager disposal, no later frames, terminal manager operations and no retained scene notifications or callbacks per `contracts/lifecycle.md` and SC-007
 
 ### Implementation for User Story 6
 
-- [ ] T039 [US6] Complete `Scene.dispose()` in `src/scene/Scene.js` with the terminal guard, one `onDispose` invocation, contained disposal failure and owner reconciliation when the disposed scene was active, citing `data-model.md` `Scene.state`, `Scene.owner` and `Scene.disposeCalls`
-- [ ] T040 [US6] Implement `disposeScene(name)` and `dispose()` in `src/scene/SceneManager.js` with disposed tombstones, active identity clearing, exactly-once disposal, registry clearing and terminal state, citing `data-model.md` `SceneManager._registry`, `SceneManager._activeScene`, `SceneManager.state`, `Scene.state` and `Scene.disposeCalls` per R-012
-- [ ] T041 [US6] Verify in `src/scene/SceneManager.js` that a fresh manager constructor yields an empty registry and no active scene after a previous manager was disposed, satisfying SC-010 per `contracts/scene-api.md`
+- [X] T039 [US6] Complete `Scene.dispose()` in `src/scene/Scene.js` with the terminal guard, one `onDispose` invocation, contained disposal failure and owner reconciliation when the disposed scene was active, citing `data-model.md` `Scene.state`, `Scene.owner` and `Scene.disposeCalls`
+- [X] T040 [US6] Implement `disposeScene(name)` and `dispose()` in `src/scene/SceneManager.js` with disposed tombstones, active identity clearing, exactly-once disposal, registry clearing and terminal state, citing `data-model.md` `SceneManager._registry`, `SceneManager._activeScene`, `SceneManager.state`, `Scene.state` and `Scene.disposeCalls` per R-012
+- [X] T041 [US6] Verify in `src/scene/SceneManager.js` that a fresh manager constructor yields an empty registry and no active scene after a previous manager was disposed, satisfying SC-010 per `contracts/scene-api.md`
 
 **Checkpoint**: All user stories are independently functional.
 
