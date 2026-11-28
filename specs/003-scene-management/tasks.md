@@ -105,14 +105,14 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T021 [P] [US3] Write `tests/unit/scene-lifecycle.test.js` covering all `SceneManager.state` transitions, retained `SceneManager._activeScene` while suspended, no `onEnter` replay on resume, pause-time activation rejection and invalid lifecycle transitions, citing `data-model.md` `Scene.state` and `SceneManager.state` plus `contracts/lifecycle.md`
-- [ ] T022 [P] [US3] Write `tests/integration/scene-engine.test.js` verifying `attachScenes()` registration, lifecycle mapping, a failed engine `initialize()`, visibility hide/show, no-manager regression and unchanged `engine.info` keys per `contracts/engine-integration.md` and SC-005
+- [X] T021 [P] [US3] Write `tests/unit/scene-lifecycle.test.js` covering all `SceneManager.state` transitions, retained `SceneManager._activeScene` while suspended, no `onEnter` replay on resume, pause-time activation rejection and invalid lifecycle transitions, citing `data-model.md` `Scene.state` and `SceneManager.state` plus `contracts/lifecycle.md`
+- [X] T022 [P] [US3] Write `tests/integration/scene-engine.test.js` verifying `attachScenes()` registration, lifecycle mapping, a failed engine `initialize()`, visibility hide/show, no-manager regression and unchanged `engine.info` keys per `contracts/engine-integration.md` and SC-005
 
 ### Implementation for User Story 3
 
-- [ ] T023 [US3] Implement `attach()`, `suspend()` and `resume()` in `src/scene/SceneManager.js` with idempotent attach, no scene notifications and retained active identity across suspension, citing `data-model.md` `SceneManager.state`, `SceneManager._activeScene` and `Scene.state` per R-004 and R-010
-- [ ] T024 [US3] Add `attachScenes(manager)` and the read-only `scenes` getter to `src/engine/Engine.js`, mapping initialize, start, pause, resume and stop to the manager without adding a configuration key, per `contracts/engine-integration.md`
-- [ ] T025 [US3] Ensure `src/engine/Engine.js` stops the loop before `manager.dispose()` and leaves scene diagnostics on `engine.scenes.diagnostics`, preserving the feature 001 `engine.info` shape per `contracts/diagnostics.md`
+- [X] T023 [US3] Implement `attach()`, `suspend()` and `resume()` in `src/scene/SceneManager.js` with idempotent attach, no scene notifications and retained active identity across suspension, citing `data-model.md` `SceneManager.state`, `SceneManager._activeScene` and `Scene.state` per R-004 and R-010
+- [X] T024 [US3] Add `attachScenes(manager)` and the read-only `scenes` getter to `src/engine/Engine.js`, mapping initialize, start, pause, resume and stop to the manager without adding a configuration key, per `contracts/engine-integration.md`
+- [X] T025 [US3] Ensure `src/engine/Engine.js` stops the loop before `manager.dispose()` and leaves scene diagnostics on `engine.scenes.diagnostics`, preserving the feature 001 `engine.info` shape per `contracts/diagnostics.md`
 
 **Checkpoint**: User Stories 1–3 work independently.
 

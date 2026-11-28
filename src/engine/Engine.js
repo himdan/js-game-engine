@@ -7,6 +7,7 @@ import { Canvas2DRenderer } from '../renderer/Canvas2DRenderer.js';
 import { Clock } from '../time/Clock.js';
 import { TimeService } from '../time/TimeService.js';
 import { InputState } from '../input/InputController.js';
+import { ManagerState } from '../scene/config.js';
 import { GameLoop } from './GameLoop.js';
 import { assertTransition, LifecycleState } from './LifecycleState.js';
 
@@ -28,6 +29,7 @@ export class Engine {
     this._state = LifecycleState.CREATED;
     this._lastError = null;
     this._input = null;
+    this._scenes = null;
 
     this._document = dependencies.document ?? globalThis.document;
     this._clock = dependencies.clock ?? new Clock();
@@ -80,6 +82,7 @@ export class Engine {
     await this._renderer.initialize(surface, this.config);
     this._renderer.resize(this.config.width, this.config.height);
     this._visibility.attach();
+    this._scenes?.attach();
     this._input?.attach();
     this._state = LifecycleState.INITIALIZED;
 
@@ -100,6 +103,9 @@ export class Engine {
     assertTransition(this._state, LifecycleState.RUNNING, 'start');
     this._time.reset();
     this._state = LifecycleState.RUNNING;
+    if (this._scenes?.state === ManagerState.SUSPENDED) {
+      this._scenes.resume();
+    }
     if (this._input?.state === InputState.SUSPENDED) {
       this._input.resume();
     }
@@ -114,6 +120,9 @@ export class Engine {
     assertTransition(this._state, LifecycleState.PAUSED, 'pause');
     this._loop.stop();
     this._state = LifecycleState.PAUSED;
+    if (this._scenes?.state === ManagerState.ACTIVE) {
+      this._scenes.suspend();
+    }
     if (this._input?.state === InputState.ACTIVE) {
       this._input.suspend();
     }
@@ -127,6 +136,9 @@ export class Engine {
     assertTransition(this._state, LifecycleState.RUNNING, 'resume');
     this._time.reset();
     this._state = LifecycleState.RUNNING;
+    if (this._scenes?.state === ManagerState.SUSPENDED) {
+      this._scenes.resume();
+    }
     if (this._input?.state === InputState.SUSPENDED) {
       this._input.resume();
     }
@@ -138,6 +150,9 @@ export class Engine {
     assertTransition(this._state, LifecycleState.STOPPED, 'stop');
     this._loop.stop();
     this._state = LifecycleState.STOPPED;
+    if (this._scenes?.state === ManagerState.ACTIVE) {
+      this._scenes.suspend();
+    }
     if (this._input?.state === InputState.ACTIVE) {
       this._input.suspend();
     }
@@ -146,6 +161,9 @@ export class Engine {
   dispose() {
     this._assertNotDisposed('dispose');
     this._loop.stop();
+    if (this._scenes !== null && this._scenes.state !== ManagerState.DISPOSED) {
+      this._scenes.dispose();
+    }
     this._visibility.detach();
     this._renderer.dispose();
     if (this._input && this._input.state !== InputState.DISPOSED) {
@@ -168,6 +186,20 @@ export class Engine {
     return this;
   }
 
+  attachScenes(manager) {
+    this._assertNotDisposed('attachScenes');
+    if (this._state !== LifecycleState.CREATED || this._scenes !== null) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Scenes can only be attached once while the engine is CREATED',
+        { phase: this._state }
+      );
+    }
+    this._scenes = manager;
+    this._loop.setScenes(manager);
+    return this;
+  }
+
   setUpdateHook(hook) {
     this._assertNotDisposed('setUpdateHook');
     this._loop.setHooks(hook, this._renderHook);
@@ -186,6 +218,10 @@ export class Engine {
 
   get input() {
     return this._input;
+  }
+
+  get scenes() {
+    return this._scenes;
   }
 
   get info() {

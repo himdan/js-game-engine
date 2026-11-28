@@ -61,6 +61,36 @@ export class SceneManager {
     return this;
   }
 
+  suspend() {
+    this._assertReentrant('suspend');
+    this._assertNotDisposed('suspend');
+    if (this._state !== ManagerState.ACTIVE) {
+      throw this._invalidTransition('suspend', ManagerState.SUSPENDED);
+    }
+    this._state = ManagerState.SUSPENDED;
+    if (this._activeScene !== null && this._activeScene.state === SceneState.ACTIVE) {
+      this._activeScene._setState(SceneState.SUSPENDED);
+    }
+    this._resetFrame();
+    this._invalidateDiagnostics();
+    return this;
+  }
+
+  resume() {
+    this._assertReentrant('resume');
+    this._assertNotDisposed('resume');
+    if (this._state !== ManagerState.SUSPENDED) {
+      throw this._invalidTransition('resume', ManagerState.ACTIVE);
+    }
+    this._state = ManagerState.ACTIVE;
+    if (this._activeScene !== null && this._activeScene.state === SceneState.SUSPENDED) {
+      this._activeScene._setState(SceneState.ACTIVE);
+    }
+    this._resetFrame();
+    this._invalidateDiagnostics();
+    return this;
+  }
+
   register(scene) {
     this._assertReentrant('register');
     this._assertNotDisposed('register');
@@ -214,6 +244,64 @@ export class SceneManager {
     return this;
   }
 
+  dispose() {
+    this._assertReentrant('dispose');
+    this._assertNotDisposed('dispose');
+    this._state = ManagerState.DISPOSED;
+    this._activeScene = null;
+    const scenes = [...this._registry.values()];
+    this._registry.clear();
+    for (const scene of scenes) {
+      if (scene.state !== SceneState.DISPOSED) {
+        this._disposeSceneObject(scene);
+      }
+    }
+    this._resetFrame();
+    this._invalidateDiagnostics();
+    return this;
+  }
+
+  disposeScene(name) {
+    this._assertReentrant('disposeScene');
+    this._assertNotDisposed('disposeScene');
+    const scene = this._registry.get(name);
+    if (scene === undefined) {
+      throw this._error(`Unknown scene '${name}'`, {
+        code: SCENE_ERROR_CODES.UNKNOWN_SCENE,
+        phase: 'disposeScene',
+        field: name
+      });
+    }
+    if (scene.state === SceneState.DISPOSED) {
+      throw this._error(`Scene '${name}' is disposed`, {
+        code: SCENE_ERROR_CODES.SCENE_DISPOSED,
+        phase: 'disposeScene',
+        field: name
+      });
+    }
+    this._disposeSceneObject(scene);
+    return this;
+  }
+
+  _disposeSceneObject(scene) {
+    if (this._activeScene === scene) {
+      this._activeScene = null;
+    }
+    this._notifying = true;
+    this._notificationName = 'onDispose';
+    try {
+      scene._disposeInternal();
+    } finally {
+      this._notifying = false;
+      this._notificationName = null;
+    }
+    this._invalidateDiagnostics();
+  }
+
+  _recordContainedFailure(scene, phase, notification, error, frameNumber) {
+    this._recordFailure(scene, phase, notification, error, frameNumber);
+  }
+
   update(timing) {
     this._assertReentrant('update');
     this._assertNotDisposed('update');
@@ -356,6 +444,22 @@ export class SceneManager {
       field: error.field
     });
     throw error;
+  }
+
+  _invalidTransition(operation, to) {
+    return this._error(`Cannot ${operation} from ${this._state} to ${to}`, {
+      code: SCENE_ERROR_CODES.INVALID_TRANSITION,
+      phase: 'lifecycle',
+      field: 'state',
+      details: { from: this._state, to, operation }
+    });
+  }
+
+  _resetFrame() {
+    this._frameNumber = null;
+    this._renderedFrame = null;
+    this._skipRenderFrame = null;
+    this._lastTiming = null;
   }
 
   _invalidateDiagnostics() {
