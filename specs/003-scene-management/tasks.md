@@ -192,11 +192,11 @@
 
 **Purpose**: Demonstration, documentation, performance evidence and final validation.
 
-- [ ] T042 [P] Create `examples/scene-demo/index.html` and `examples/scene-demo/main.js` using only the public API from `contracts/scene-api.md`, showing registration, activation, switching, pause/resume, disposal and live diagnostics
-- [ ] T043 [P] Document scene setup, lifecycle, errors, diagnostics and Docker validation commands in `README.md` using `quickstart.md` as the reference
-- [ ] T044 Implement `tests/integration/scene-soak.test.js` with 50 scenes, 1,000 switches, 10,000 frames and 100 pause/resume cycles, verifying exactly one active scene, exit-before-enter order, bounded records and mean handoff below 0.167 ms (1 percent of the 16.67 ms frame budget) per `contracts/testability.md`
-- [ ] T045 Audit `src/scene/`, `src/errors/SceneError.js` and `src/index.js` to confirm zero runtime dependencies and no imports from renderer, entity, component, physics, asset or input modules, per FR-017, FR-018, FR-021 and the constitution
-- [ ] T046 Run full validation from `quickstart.md`: `docker compose run --rm engine-tests npm test`, the soak test, syntax checks and HTTP checks for `examples/scene-demo/` using the existing `scripts/serve.js`
+- [X] T042 [P] Create `examples/scene-demo/index.html` and `examples/scene-demo/main.js` using only the public API from `contracts/scene-api.md`, showing registration, activation, switching, pause/resume, disposal and live diagnostics
+- [X] T043 [P] Document scene setup, lifecycle, errors, diagnostics and Docker validation commands in `README.md` using `quickstart.md` as the reference
+- [X] T044 Implement `tests/integration/scene-soak.test.js` with 50 scenes, 1,000 switches, 10,000 frames and 100 pause/resume cycles, verifying exactly one active scene, exit-before-enter order, bounded records and mean handoff below 0.167 ms (1 percent of the 16.67 ms frame budget) per `contracts/testability.md`
+- [X] T045 Audit `src/scene/`, `src/errors/SceneError.js` and `src/index.js` to confirm zero runtime dependencies and no imports from renderer, entity, component, physics, asset or input modules, per FR-017, FR-018, FR-021 and the constitution
+- [X] T046 Run full validation from `quickstart.md`: `docker compose run --rm engine-tests npm test`, the soak test, syntax checks and HTTP checks for `examples/scene-demo/` using the existing `scripts/serve.js`
 
 ---
 

@@ -4,7 +4,9 @@ Dependency-free JavaScript HTML5 game engine core. It provides initialization,
 configuration, a six-state lifecycle, a browser-synchronized Game Loop, time and
 diagnostics services, a replaceable renderer boundary, visibility handling, and
 explicit disposal. An optional Input System publishes a frozen, per-cycle snapshot
-of configured actions with once-only press and release edges.
+of configured actions with once-only press and release edges. An optional Scene
+Management layer owns a flat registry with one active scene and hands one update and
+render notification to that scene per frame.
 
 ## Development environment
 
@@ -18,13 +20,15 @@ docker compose up --build engine-demo
 ```
 
 Open <http://localhost:8080/examples/minimal-demo/> while `engine-demo` is running.
-The Input System demo is at <http://localhost:8080/examples/input-demo/>.
+The Input System demo is at <http://localhost:8080/examples/input-demo/>, and the
+Scene Management demo is at <http://localhost:8080/examples/scene-demo/>.
 
 Run the soak tests with:
 
 ```sh
 docker compose run --rm engine-tests node --test tests/integration/soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/input-soak.test.js
+docker compose run --rm engine-tests node --test tests/integration/scene-soak.test.js
 ```
 
 ## Public API
@@ -90,6 +94,54 @@ and `DISPOSED`. Failures use `InputError` with stable codes from
 [`contracts/errors.md`](specs/002-input-system/contracts/errors.md). The public surface
 is defined in [`contracts/input-api.md`](specs/002-input-system/contracts/input-api.md).
 
+## Scene Management
+
+Scenes are opaque named containers whose behavior is supplied through injected
+notifications. Register scenes before `initialize()`, attach one manager to the engine,
+and activate a scene once the engine is running. Only the active scene receives
+`onUpdate(timing)` and `onRender(timing)` each frame; a switch calls `onExit` on the
+outgoing scene before `onEnter` on the incoming one.
+
+```javascript
+import { Engine, Scene, SceneManager } from './src/index.js';
+
+const manager = new SceneManager();
+const title = new Scene('title', {
+  onEnter: () => {},
+  onExit: () => {},
+  onUpdate: (timing) => updateTitle(timing.deltaTime),
+  onRender: () => drawTitle(),
+  onDispose: () => {}
+});
+const play = new Scene('play', { onUpdate: updatePlay, onRender: drawPlay });
+
+manager.register(title); // names are unique, non-empty and trimmed
+manager.register(play);
+const engine = new Engine({ canvas });
+engine.attachScenes(manager);
+await engine.initialize(); // attaches the manager without any scene notification
+manager.activate('title'); // first activation; later switches exit before entering
+engine.start();
+
+manager.activate('play'); // only play receives updates from the next frame onward
+engine.pause(); // manager suspends; activation rejects SCENE_PAUSED
+engine.resume(); // same scene returns without another onEnter
+engine.dispose(); // stops the loop, disposes every scene exactly once
+```
+
+Manager states are `DETACHED`, `ACTIVE`, `SUSPENDED` and `DISPOSED`; scene states are
+`REGISTERED`, `ACTIVE`, `SUSPENDED` and `DISPOSED`. Entering a scene that fails rolls back
+atomically to the previous scene, while update, render and disposal callback failures are
+contained to the frame or disposal call. Nested mutating calls made from a scene
+notification reject with `REENTRANT_NOTIFICATION`. Failures use `SceneError` with stable
+codes from [`contracts/errors.md`](specs/003-scene-management/contracts/errors.md).
+
+Diagnostics stay on `engine.scenes.diagnostics` (never in `engine.info`). The frozen
+snapshot exposes `state`, `sceneNames`, `activeScene`, `lastTransition` and
+`lastNotificationFailure`; reading it never triggers a notification or changes state,
+and it remains readable after disposal. The full surface is defined in
+[`contracts/scene-api.md`](specs/003-scene-management/contracts/scene-api.md).
+
 ## Documentation
 
 ### Engine core lifecycle
@@ -105,3 +157,10 @@ is defined in [`contracts/input-api.md`](specs/002-input-system/contracts/input-
 - [Implementation plan](specs/002-input-system/plan.md)
 - [Quickstart and validation guide](specs/002-input-system/quickstart.md)
 - [Task list](specs/002-input-system/tasks.md)
+
+### Scene Management
+
+- [Feature specification](specs/003-scene-management/spec.md)
+- [Implementation plan](specs/003-scene-management/plan.md)
+- [Quickstart and validation guide](specs/003-scene-management/quickstart.md)
+- [Task list](specs/003-scene-management/tasks.md)

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scene Management Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; background: #10131a; color: #e6e9f0; }
+      canvas { background: #1c2230; border: 1px solid #39445c; display: block; }
+      .controls { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      button { padding: 0.5rem 0.9rem; cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: 0.5; }
+      .panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+      pre { background: #161b26; border: 1px solid #39445c; padding: 0.75rem; overflow: auto; font-size: 13px; }
+      code { color: #9bd1ff; }
+      #status { color: #9bd1ff; margin-bottom: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Scene Management Demo</h1>
+    <p>
+      Two registered scenes are switched with <code>manager.activate(name)</code>. Only the
+      active scene receives <code>onUpdate</code> and <code>onRender</code>. Pause and resume
+      suspend the scene without replaying <code>onEnter</code>; disposal is terminal.
+    </p>
+    <canvas id="game" width="640" height="360"></canvas>
+    <div class="controls">
+      <button id="activate-title" type="button">Activate title</button>
+      <button id="activate-play" type="button">Activate play</button>
+      <button id="pause" type="button">Pause</button>
+      <button id="resume" type="button">Resume</button>
+      <button id="dispose-play" type="button">Dispose play scene</button>
+      <button id="dispose" type="button">Dispose engine</button>
+    </div>
+    <div id="status"></div>
+    <div class="panels">
+      <pre id="events"></pre>
+      <pre id="diagnostics"></pre>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
