@@ -8,6 +8,14 @@
 
 **Input**: User description: "Entity/Component system — opaque entities with attached components and deterministic queries; no game-specific behavior in core, as the next part of the 2D engine foundation."
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: What counts as valid component data when a developer attaches a component? → A: Only non-null objects are accepted; primitives, null and undefined are rejected with a stable error naming the value field.
+- Q: What happens when code reads or removes a component that an entity does not have? → A: Both are rejected with the same stable UNKNOWN_COMPONENT error naming the entity identity and component name.
+- Q: How is a component released when it is replaced, removed or its entity is destroyed? → A: If the component value exposes a `release()` or `dispose()` method it is called exactly once; plain data needs no callback, and a callback failure is contained and recorded without blocking other releases.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create and Identify Entities (Priority: P1)
@@ -53,7 +61,7 @@ and that another entity is unaffected.
 1. **Given** an entity with no components, **When** a named component is attached, **Then** it can be read back by the same name.
 2. **Given** an entity that already has a component of a given kind, **When** another component of that kind is attached, **Then** the existing one is replaced and validation of the replacement happens before any change.
 3. **Given** an entity with several components, **When** one component is removed, **Then** the others remain readable and the removed one can no longer be resolved.
-4. **Given** a request for a component the entity does not have, **When** the request is made, **Then** it is rejected or reported as absent in a consistent, documented way.
+4. **Given** a request for a component the entity does not have, **When** the request is made, **Then** it is rejected with a stable error naming the entity and component, whether the request is a read or a removal.
 5. **Given** two entities, **When** a component is attached to one, **Then** the other entity's components are unchanged.
 
 ---
@@ -163,7 +171,7 @@ after disposal.
 - Query results must not expose internal mutable registries and must reflect later composition changes only on a new query.
 - Destroying an entity twice, or operating on an entity owned by a different manager, must be rejected without affecting either manager.
 - Engine pause, stop and resume must not create, destroy or alter entities; disposal is the only release path.
-- A component release failure must not prevent other components or entities from being released and must be observable.
+- A failure from an optional component release callback must be contained, must not prevent other components or entities from being released, and must be observable.
 - Validation must not depend on wall-clock time, a browser, a rendering surface or network access.
 
 ## Requirements *(mandatory)*
@@ -176,8 +184,8 @@ after disposal.
 - **FR-004**: The system MUST allow a named component to be attached to an entity, read back by name, replaced by a later attachment of the same name, and removed by name.
 - **FR-005**: Every entity MUST hold at most one component per name, and attaching a component of an existing name MUST replace the earlier value as one atomic operation.
 - **FR-006**: Component names MUST be non-empty and validated before any state change; invalid names MUST be rejected naming the offending field.
-- **FR-007**: Component data MUST be validated before attachment so a rejected attachment leaves the entity unchanged.
-- **FR-008**: Reading or removing a component that is absent MUST follow one documented, consistent behavior that is observable and does not mutate the entity.
+- **FR-007**: Component data MUST be a non-null object; primitives, null and undefined MUST be rejected before attachment so a rejected attachment leaves the entity unchanged.
+- **FR-008**: Reading or removing a component that is absent MUST both be rejected with the same stable UNKNOWN_COMPONENT error naming the entity identity and component name, and neither operation MAY mutate the entity.
 - **FR-009**: The system MUST support queries that return every entity holding all of a set of required component names, with no entity returned that lacks a required name.
 - **FR-010**: Query results MUST be deterministic in order for unchanged composition and MUST reflect composition changes only when a new query is performed.
 - **FR-011**: A query with no matching entities MUST be a successful empty result, while a query with an invalid requirement MUST be rejected with a stable error.
@@ -186,7 +194,7 @@ after disposal.
 - **FR-014**: Destroying an entity MUST NOT affect any other entity or component in the manager.
 - **FR-015**: Disposing a manager MUST release every entity and component exactly once, mark the manager disposed, and reject every later mutating operation.
 - **FR-016**: A fresh manager created after disposal MUST start empty with no entities and MUST be able to create new identities.
-- **FR-017**: A component release failure MUST be contained, MUST NOT prevent remaining releases, and MUST be observable in diagnostics.
+- **FR-017**: When a component value exposes a `release()` or `dispose()` method, the manager MUST call it exactly once when that component is replaced, removed, or its entity is destroyed or its manager disposed; a release failure MUST be contained, MUST NOT prevent remaining releases, and MUST be observable in diagnostics.
 - **FR-018**: Pausing, resuming or stopping the engine MUST NOT create, destroy or change entities or components; engine disposal MUST dispose an attached manager.
 - **FR-019**: Diagnostics MUST expose entity count, live identities, component counts, the latest operation outcome and the latest release failure, without exposing mutable internal registries.
 - **FR-020**: Reading diagnostics MUST be observational and MUST NOT trigger component callbacks, create entities, or change lifecycle state.
@@ -197,7 +205,7 @@ after disposal.
 ### Key Entities *(include if feature involves data)*
 
 - **Entity**: An identifiable game object that holds developer-defined components. It has a stable identity, belongs to one manager, and is live until destroyed or its manager is disposed.
-- **Component**: A named, opaque piece of developer data attached to an entity. At most one component of each name exists on an entity, and a component can be replaced or released independently of other components.
+- **Component**: A named, non-null object supplied by the developer and attached to an entity. At most one component of each name exists on an entity. A component may expose an optional release operation that is invoked exactly once when the component is replaced, removed, or its owner is destroyed.
 - **Entity Manager**: The owner that creates and destroys entities, validates component operations, answers queries, and maps engine lifecycle changes to entity state.
 - **Query**: A set of required component names used to select live entities whose composition satisfies every requirement, with deterministic result order.
 - **Operation Record**: An observable record of the latest operation's kind, target, outcome and reason, retained for diagnostics without exposing mutable internals.
