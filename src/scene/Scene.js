@@ -88,7 +88,11 @@ export class Scene {
       throw new SceneError(
         SCENE_ERROR_CODES.REENTRANT_NOTIFICATION,
         `Cannot dispose scene '${this.name}' during a notification`,
-        { phase: 'dispose', field: this.name, details: { notification: 'onDispose' } }
+        {
+          phase: 'dispose',
+          field: this.name,
+          details: { notification: this._owner._notificationName ?? 'unknown' }
+        }
       );
     }
     if (this._owner && this._owner.state !== ManagerState.DISPOSED) {

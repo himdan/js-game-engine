@@ -147,6 +147,7 @@ test('update and render failures are contained and only skip the failing frame',
 test('nested mutating operations from notifications are rejected without state change', () => {
   const log = [];
   const nested = [];
+  const nestedErrors = [];
   const first = new FakeScene('first', { log });
   const second = new FakeScene('second', {
     log,
@@ -185,6 +186,7 @@ test('nested mutating operations from notifications are rejected without state c
         nested.push('allowed');
       } catch (error) {
         nested.push(error.code);
+        nestedErrors.push(error);
       }
     }
   });
@@ -203,6 +205,7 @@ test('nested mutating operations from notifications are rejected without state c
   assert.equal(first.state, SceneState.SUSPENDED);
   assert.equal(second.state, SceneState.ACTIVE);
   assert.equal(second.disposeCalls, 0);
+  assert.equal(nestedErrors[4].details.notification, 'onUpdate');
   assert.equal(manager.diagnostics.lastTransition.sequence, sequence + 1);
 });
 
