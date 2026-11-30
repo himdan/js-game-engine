@@ -87,13 +87,13 @@ failure is contained and recorded as a release failure.
 | Field | Type | Description |
 |---|---|---|
 | `sequence` | Monotonic count | Increments once per attempted operation |
-| `operation` | String | `create`, `attach`, `remove`, `destroy`, `query`, `dispose` or a lifecycle token |
+| `operation` | String | `create`, `attach`, `get`, `remove`, `destroy`, `query`, `dispose` or a lifecycle token |
 | `entityId` | String \| `null` | Target identity when applicable |
 | `componentName` | String \| `null` | Target component name when applicable |
 | `outcome` | `success` \| `rejected` | Result of the attempt |
 | `code` | String \| `null` | Entity error code on rejection; `null` on success |
 | `phase` | String \| `null` | Failing phase on rejection; `null` on success |
-| `field` | String \| `null` | Offending field such as `componentName`, `value` or `entityId` |
+| `field` | String \| `null` | Offending field such as `componentName`, `value` or `target` |
 
 Only the latest operation is retained. Rejected operations record the same code, phase and
 field reported to the caller. Diagnostics reads and getters do not create records. A

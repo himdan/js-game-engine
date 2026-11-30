@@ -121,10 +121,9 @@ perspective.
 deterministic, snapshot-based queries with measurable handoff cost.
 
 **Decision**: `manager.query(requiredNames)` accepts a non-empty array of trimmed component
-names, rejects invalid or duplicate-form input with `INVALID_QUERY`, and returns a frozen
-array of entity identities in creation order. Duplicates in the requirement array are
-normalized to a set. Empty results are successful. Later composition changes affect only
-new queries.
+names, rejects invalid input with `INVALID_QUERY`, normalizes duplicate entries to a set,
+and returns a frozen array of entity identities in creation order. Empty results are
+successful. Later composition changes affect only new queries.
 
 **Rationale**: Returning identities avoids exposing mutable entity or component registries,
 while creation order is stable without sorting cost. Normalizing duplicates makes invalid

@@ -126,16 +126,16 @@ tests/
 │   ├── entities.test.js
 │   ├── components.test.js
 │   ├── entity-queries.test.js
-│   ├── entity-lifecycle.test.js
 │   ├── entity-errors.test.js
-│   ├── entity-diagnostics.test.js
-│   └── entity-disposal.test.js
+│   ├── entity-lifecycle.test.js
+│   └── diagnostics-entity.test.js
 └── integration/
+    ├── entity-identity.test.js
     ├── entity-composition.test.js
-    ├── entity-engine.test.js
+    ├── entity-query.test.js
     ├── entity-failures.test.js
+    ├── entity-engine.test.js
     ├── entity-diagnostics.test.js
-    ├── entity-disposal-engine.test.js
     └── entity-soak.test.js
 
 examples/

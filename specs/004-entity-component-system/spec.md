@@ -186,8 +186,8 @@ after disposal.
 - **FR-006**: Component names MUST be non-empty and validated before any state change; invalid names MUST be rejected naming the offending field.
 - **FR-007**: Component data MUST be a non-null object; primitives, null and undefined MUST be rejected before attachment so a rejected attachment leaves the entity unchanged.
 - **FR-008**: Reading or removing a component that is absent MUST both be rejected with the same stable UNKNOWN_COMPONENT error naming the entity identity and component name, and neither operation MAY mutate the entity.
-- **FR-009**: The system MUST support queries that return every entity holding all of a set of required component names, with no entity returned that lacks a required name.
-- **FR-010**: Query results MUST be deterministic in order for unchanged composition and MUST reflect composition changes only when a new query is performed.
+- **FR-009**: The system MUST support queries that return a frozen array of live entity identities for every entity holding all of a set of required component names, with no identity returned for an entity that lacks a required name.
+- **FR-010**: Query results MUST be frozen arrays of entity identities, MUST be deterministic in order for unchanged composition and MUST reflect composition changes only when a new query is performed.
 - **FR-011**: A query with no matching entities MUST be a successful empty result, while a query with an invalid requirement MUST be rejected with a stable error.
 - **FR-012**: Every rejected operation MUST report a stable code, a readable message and the entity identity, component name or field that caused the rejection.
 - **FR-013**: Destroying an entity MUST release each of its components exactly once, remove it from the live listing, and make every later operation targeting it reject.

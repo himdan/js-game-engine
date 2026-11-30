@@ -158,11 +158,11 @@
 
 ### Implementation for User Story 5
 
-- [ ] T035 [US5] Implement `attach()`, `suspend()` and `resume()` in `src/entity/EntityManager.js` and map them from `src/engine/Engine.js`, changing only `data-model.md` `EntityManager.state` and leaving `Entity.state`, `Entity._components` and `EntityManager._registry` untouched per R-010 and `contracts/lifecycle.md`
-- [ ] T036 [US5] Implement release handling in `src/entity/EntityManager.js`, invoking `release(context)` or `dispose(context)` at most once after deleting a value from `Entity._components`, building frozen `Component.releaseContext` with `ReleaseContext.entityId`, `ReleaseContext.componentName` and `ReleaseContext.reason`, setting `EntityManager._releasing` around callbacks, and containing failures into all `ReleaseFailureRecord` fields plus `EntityManager._lastReleaseFailure` per R-005
-- [ ] T037 [US5] Implement `destroyEntity(target)` and `manager.dispose()` in `src/entity/EntityManager.js`, removing from `EntityManager._registry`, marking `Entity.state` as `DESTROYED`, recording `EntityManager._destroyedIds`, releasing each `Entity._components` entry once and setting terminal `EntityManager.state` per `contracts/lifecycle.md` and R-011
+- [ ] T035 [US5] Implement `attach()`, `suspend()` and `resume()` in `src/entity/EntityManager.js` only, changing only `data-model.md` `EntityManager.state` and leaving `Entity.state`, `Entity._components` and `EntityManager._registry` untouched per R-010 and `contracts/lifecycle.md`; T038 owns all `src/engine/Engine.js` mapping
+- [ ] T036 [US5] Implement release handling in `src/entity/EntityManager.js`, invoking `release(context)` first when it is a function and otherwise `dispose(context)` exactly once when it is a function (zero callbacks otherwise) after deleting a value from `data-model.md` `Entity._components`, building frozen `data-model.md` `Component.releaseContext` with `data-model.md` `ReleaseContext.entityId`, `data-model.md` `ReleaseContext.componentName` and `data-model.md` `ReleaseContext.reason`, setting `data-model.md` `EntityManager._releasing` around callbacks, and containing failures into all `ReleaseFailureRecord` fields plus `data-model.md` `EntityManager._lastReleaseFailure` per R-005 and `contracts/lifecycle.md`
+- [ ] T037 [US5] Implement `destroyEntity(target)` and `manager.dispose()` in `src/entity/EntityManager.js`, removing from `EntityManager._registry`, marking `Entity.state` as `DESTROYED`, recording `EntityManager._destroyedIds`, releasing each `Entity._components` entry once and setting terminal `EntityManager.state` per `contracts/lifecycle.md` and R-011, satisfying SC-007 and SC-008
 - [ ] T038 [US5] Add `attachEntities(manager)` and the read-only `entities` getter to `src/engine/Engine.js`, attach during initialization, map pause/stop/resume/start and dispose, add no game loop handoff, and keep `engine.info` unchanged per `contracts/engine-integration.md`
-- [ ] T039 [US5] Verify in `src/entity/EntityManager.js` that a fresh manager after disposal starts with empty `EntityManager._registry`, reset `EntityManager._nextId` and `DETACHED` `EntityManager.state`, satisfying FR-016 and SC-008
+- [ ] T039 [US5] Verify in `src/entity/EntityManager.js` that a fresh manager after disposal starts with empty `EntityManager._registry`, reset `EntityManager._nextId` and `DETACHED` `EntityManager.state`, satisfying FR-016 per `contracts/entity-api.md`
 
 **Checkpoint**: User Stories 1–5 work independently.
 
@@ -183,7 +183,7 @@
 
 ### Implementation for User Story 6
 
-- [ ] T042 [US6] Complete `src/entity/EntityDiagnostics.js` to build frozen snapshots from every `data-model.md` field: `DiagnosticsSnapshot.state`, `DiagnosticsSnapshot.entityCount`, `DiagnosticsSnapshot.entityIds`, `DiagnosticsSnapshot.componentCount`, `DiagnosticsSnapshot.lastOperation`, `DiagnosticsSnapshot.lastReleaseFailure`, `OperationRecord.sequence`, `OperationRecord.operation`, `OperationRecord.entityId`, `OperationRecord.componentName`, `OperationRecord.outcome`, `OperationRecord.code`, `OperationRecord.phase`, `OperationRecord.field`, `ReleaseFailureRecord.code`, `ReleaseFailureRecord.message`, `ReleaseFailureRecord.phase`, `ReleaseFailureRecord.entityId`, `ReleaseFailureRecord.componentName` and `ReleaseFailureRecord.notification` per `contracts/diagnostics.md`
+- [ ] T042 [US6] Complete the snapshot builder from T006 in `src/entity/EntityDiagnostics.js` so every canonical `data-model.md` `DiagnosticsSnapshot`, `OperationRecord` and `ReleaseFailureRecord` field is built into a frozen nested snapshot without changing its field definition, per `contracts/diagnostics.md`
 - [ ] T043 [US6] Wire `manager.diagnostics` in `src/entity/EntityManager.js` to a cached snapshot built from `data-model.md` `EntityManager._diagnosticsCache`, `EntityManager._lastOperation`, `EntityManager._lastReleaseFailure`, `EntityManager._registry` and `Entity.state`, invalidating only on observable change and never invoking callbacks per FR-020
 - [ ] T044 [US6] Ensure diagnostics in `src/entity/EntityDiagnostics.js` remain readable after disposal with `DISPOSED` state, zero counts, empty identities and retained latest records, and expose the same snapshot through `engine.entities.diagnostics` without adding `engine.info` fields per `contracts/diagnostics.md`
 
@@ -197,7 +197,7 @@
 
 - [ ] T045 [P] Create `examples/entity-demo/index.html` and `examples/entity-demo/main.js` using only the public API from `contracts/entity-api.md`, showing entity creation, component attach/replace/remove, identity queries, pause/resume and disposal with live diagnostics
 - [ ] T046 [P] Document entity setup, composition, queries, release callbacks, errors, diagnostics and Docker validation commands in `README.md` using `quickstart.md` as the reference
-- [ ] T047 Implement `tests/integration/entity-soak.test.js` with 1,000 entities, 10,000 queries, 1,000 component operations and 100 pause/resume cycles, verifying no duplicate identities, no stale query matches, exactly-once release, bounded records and mean query handoff below 0.167 ms (1 percent of the 16.67 ms frame budget) per `contracts/testability.md`
+- [ ] T047 [P] Implement `tests/integration/entity-soak.test.js` with 1,000 entities, 10,000 queries, 1,000 component operations and 100 pause/resume cycles, verifying no duplicate identities, no stale query matches, exactly-once release per SC-008, bounded records and mean query handoff below 0.167 ms (1 percent of the 16.67 ms frame budget) per `contracts/testability.md`
 - [ ] T048 Audit `src/entity/`, `src/errors/EntityError.js` and `src/index.js` to confirm zero runtime dependencies and no imports from renderer, scene, input, physics, asset or component-specific modules, per FR-021, FR-023 and the constitution
 - [ ] T049 Run full validation from `quickstart.md`: `docker compose run --rm engine-tests npm test`, the soak test, syntax checks and HTTP checks for `examples/entity-demo/` using the existing `scripts/serve.js`
 
@@ -297,8 +297,8 @@ With multiple developers:
 1. Team completes Setup + Foundational together
 2. Once Foundational is done:
    - Developer A: User Stories 1 and 2
-   - Developer B: User Stories 3 and 6
-   - Developer C: User Stories 4 and 5
+   - Developer B: User Story 3
+   - Developer C: User Stories 4 and 5, then User Story 6 after US4 and US5 complete
    - Coordinate all edits to `src/entity/EntityManager.js` through one owner
 3. Stories complete and integrate independently
 
