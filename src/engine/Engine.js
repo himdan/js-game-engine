@@ -8,6 +8,7 @@ import { Clock } from '../time/Clock.js';
 import { TimeService } from '../time/TimeService.js';
 import { InputState } from '../input/InputController.js';
 import { ManagerState } from '../scene/config.js';
+import { EntityManagerState } from '../entity/config.js';
 import { GameLoop } from './GameLoop.js';
 import { assertTransition, LifecycleState } from './LifecycleState.js';
 
@@ -30,6 +31,7 @@ export class Engine {
     this._lastError = null;
     this._input = null;
     this._scenes = null;
+    this._entities = null;
 
     this._document = dependencies.document ?? globalThis.document;
     this._clock = dependencies.clock ?? new Clock();
@@ -82,6 +84,9 @@ export class Engine {
     await this._renderer.initialize(surface, this.config);
     this._renderer.resize(this.config.width, this.config.height);
     this._visibility.attach();
+    if (this._entities !== null && this._entities.state === EntityManagerState.DETACHED) {
+      this._entities.attach();
+    }
     this._scenes?.attach();
     this._input?.attach();
     this._state = LifecycleState.INITIALIZED;
@@ -103,6 +108,9 @@ export class Engine {
     assertTransition(this._state, LifecycleState.RUNNING, 'start');
     this._time.reset();
     this._state = LifecycleState.RUNNING;
+    if (this._entities?.state === EntityManagerState.SUSPENDED) {
+      this._entities.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -120,6 +128,9 @@ export class Engine {
     assertTransition(this._state, LifecycleState.PAUSED, 'pause');
     this._loop.stop();
     this._state = LifecycleState.PAUSED;
+    if (this._entities?.state === EntityManagerState.ACTIVE) {
+      this._entities.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
@@ -136,6 +147,9 @@ export class Engine {
     assertTransition(this._state, LifecycleState.RUNNING, 'resume');
     this._time.reset();
     this._state = LifecycleState.RUNNING;
+    if (this._entities?.state === EntityManagerState.SUSPENDED) {
+      this._entities.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -150,6 +164,9 @@ export class Engine {
     assertTransition(this._state, LifecycleState.STOPPED, 'stop');
     this._loop.stop();
     this._state = LifecycleState.STOPPED;
+    if (this._entities?.state === EntityManagerState.ACTIVE) {
+      this._entities.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
@@ -163,6 +180,12 @@ export class Engine {
     this._loop.stop();
     if (this._scenes !== null && this._scenes.state !== ManagerState.DISPOSED) {
       this._scenes.dispose();
+    }
+    if (
+      this._entities !== null &&
+      this._entities.state !== EntityManagerState.DISPOSED
+    ) {
+      this._entities.dispose();
     }
     this._visibility.detach();
     this._renderer.dispose();
@@ -200,6 +223,19 @@ export class Engine {
     return this;
   }
 
+  attachEntities(manager) {
+    this._assertNotDisposed('attachEntities');
+    if (this._state !== LifecycleState.CREATED || this._entities !== null) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Entities can only be attached once while the engine is CREATED',
+        { phase: this._state }
+      );
+    }
+    this._entities = manager;
+    return this;
+  }
+
   setUpdateHook(hook) {
     this._assertNotDisposed('setUpdateHook');
     this._loop.setHooks(hook, this._renderHook);
@@ -222,6 +258,10 @@ export class Engine {
 
   get scenes() {
     return this._scenes;
+  }
+
+  get entities() {
+    return this._entities;
   }
 
   get info() {

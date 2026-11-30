@@ -8,3 +8,8 @@ export { SceneManager } from './scene/SceneManager.js';
 export { SceneState, ManagerState } from './scene/config.js';
 export { SceneDiagnostics } from './scene/SceneDiagnostics.js';
 export { SceneError, SCENE_ERROR_CODES } from './errors/SceneError.js';
+export { Entity } from './entity/Entity.js';
+export { EntityManager } from './entity/EntityManager.js';
+export { EntityState, EntityManagerState } from './entity/config.js';
+export { EntityDiagnostics } from './entity/EntityDiagnostics.js';
+export { EntityError, ENTITY_ERROR_CODES } from './errors/EntityError.js';
