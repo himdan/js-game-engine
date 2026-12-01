@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entity and Component Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; background: #10131a; color: #e6e9f0; }
+      canvas { background: #1c2230; border: 1px solid #39445c; display: block; }
+      .controls { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      button { padding: 0.5rem 0.9rem; cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: 0.5; }
+      .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+      pre { background: #161b26; border: 1px solid #39445c; padding: 0.75rem; overflow: auto; font-size: 13px; min-height: 12rem; }
+      code { color: #9bd1ff; }
+      #status { color: #9bd1ff; margin-bottom: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Entity and Component Demo</h1>
+    <p>
+      Entities are opaque identities. The demo attaches <code>position</code> and
+      <code>health</code> components, queries for both names, and shows how replacement,
+      removal, destruction and engine disposal release them exactly once.
+    </p>
+    <canvas id="game" width="640" height="320"></canvas>
+    <div class="controls">
+      <button id="create" type="button">Create entity</button>
+      <button id="replace" type="button">Replace position</button>
+      <button id="remove" type="button">Remove health</button>
+      <button id="destroy" type="button">Destroy selected</button>
+      <button id="query" type="button">Run query</button>
+      <button id="pause" type="button">Pause</button>
+      <button id="resume" type="button">Resume</button>
+      <button id="dispose" type="button">Dispose engine</button>
+    </div>
+    <div id="status"></div>
+    <div class="panels">
+      <pre id="events"></pre>
+      <pre id="query-result"></pre>
+      <pre id="diagnostics"></pre>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

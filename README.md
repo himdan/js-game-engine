@@ -6,7 +6,9 @@ diagnostics services, a replaceable renderer boundary, visibility handling, and
 explicit disposal. An optional Input System publishes a frozen, per-cycle snapshot
 of configured actions with once-only press and release edges. An optional Scene
 Management layer owns a flat registry with one active scene and hands one update and
-render notification to that scene per frame.
+render notification to that scene per frame. An optional Entity/Component layer stores opaque
+entities with developer-supplied named components, answers deterministic identity queries,
+and releases components explicitly on replacement, removal, destruction or disposal.
 
 ## Development environment
 
@@ -20,8 +22,9 @@ docker compose up --build engine-demo
 ```
 
 Open <http://localhost:8080/examples/minimal-demo/> while `engine-demo` is running.
-The Input System demo is at <http://localhost:8080/examples/input-demo/>, and the
-Scene Management demo is at <http://localhost:8080/examples/scene-demo/>.
+The Input System demo is at <http://localhost:8080/examples/input-demo/>, the
+Scene Management demo is at <http://localhost:8080/examples/scene-demo/>, and the
+Entity/Component demo is at <http://localhost:8080/examples/entity-demo/>.
 
 Run the soak tests with:
 
@@ -142,6 +145,52 @@ snapshot exposes `state`, `sceneNames`, `activeScene`, `lastTransition` and
 and it remains readable after disposal. The full surface is defined in
 [`contracts/scene-api.md`](specs/003-scene-management/contracts/scene-api.md).
 
+## Entity/Component System
+
+Entities are opaque identities created by an `EntityManager`; the engine never defines game
+components or component semantics. Attach one manager before `initialize()`, then create
+entities and compose them from developer-owned, non-null objects. A component may expose
+`release(context)` or `dispose(context)`, which runs exactly once when that component is
+replaced, removed, destroyed with its entity, or disposed with its manager.
+
+```javascript
+import { Engine, EntityManager } from './src/index.js';
+
+const entities = new EntityManager();
+const engine = new Engine({ canvas });
+engine.attachEntities(entities);
+await engine.initialize(); // attaches the manager without changing any entity
+
+const player = entities.createEntity(); // e1
+entities.attachComponent(player, 'position', { x: 10, y: 20 });
+entities.attachComponent(player, 'health', {
+  value: 100,
+  release: ({ entityId, reason }) => console.log(entityId, reason)
+});
+
+for (const id of entities.query(['position', 'health'])) {
+  console.log(id, entities.getComponent(id, 'position'));
+}
+
+entities.removeComponent(player, 'health'); // releases once with reason 'remove'
+entities.destroyEntity(player); // releases remaining components with reason 'destroy'
+engine.dispose(); // disposes the manager and any remaining entities once
+```
+
+Identities are manager-scoped strings (`e1`, `e2`, …) and are never reused. Query results are
+frozen identity arrays in creation order; duplicate required names are normalized, and an
+empty result is successful. Invalid targets, names, values and queries throw `EntityError`
+with stable codes from `ENTITY_ERROR_CODES`. Frozen diagnostics live at
+`entities.diagnostics` and `engine.entities.diagnostics`, never in `engine.info`. Engine
+pause, resume and stop change only manager state; entities and components stay unchanged.
+
+Validate the subsystem with the Docker environment:
+
+```sh
+docker compose run --rm engine-tests npm test
+docker compose run --rm engine-tests node --test tests/integration/entity-soak.test.js
+```
+
 ## Documentation
 
 ### Engine core lifecycle
@@ -164,3 +213,10 @@ and it remains readable after disposal. The full surface is defined in
 - [Implementation plan](specs/003-scene-management/plan.md)
 - [Quickstart and validation guide](specs/003-scene-management/quickstart.md)
 - [Task list](specs/003-scene-management/tasks.md)
+
+### Entity/Component System
+
+- [Feature specification](specs/004-entity-component-system/spec.md)
+- [Implementation plan](specs/004-entity-component-system/plan.md)
+- [Quickstart and validation guide](specs/004-entity-component-system/quickstart.md)
+- [Task list](specs/004-entity-component-system/tasks.md)

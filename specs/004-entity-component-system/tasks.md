@@ -25,9 +25,9 @@
 
 **Purpose**: Create the module layout and verify the Docker-only environment without adding dependencies.
 
-- [ ] T001 Create entity module directory and canonical state vocabularies in `src/entity/config.js`, covering `data-model.md` `Entity.state`, `EntityManager.state` and `ReleaseContext.reason`; include `EntityState` (`LIVE`, `DESTROYED`), `EntityManagerState` (`DETACHED`, `ACTIVE`, `SUSPENDED`, `DISPOSED`) and frozen release reasons (`replace`, `remove`, `destroy`, `dispose`) per R-001, R-010 and R-011
-- [ ] T002 [P] Verify `compose.yaml`, `package.json` and `scripts/serve.js` run the existing test and demo commands from `quickstart.md` unchanged; record no new npm packages in `package.json`
-- [ ] T003 [P] Verify `src/index.js` needs no Setup change and leave its imports untouched; public entity exports are added in T009 after the skeleton exists, per `contracts/entity-api.md`
+- [X] T001 Create entity module directory and canonical state vocabularies in `src/entity/config.js`, covering `data-model.md` `Entity.state`, `EntityManager.state` and `ReleaseContext.reason`; include `EntityState` (`LIVE`, `DESTROYED`), `EntityManagerState` (`DETACHED`, `ACTIVE`, `SUSPENDED`, `DISPOSED`) and frozen release reasons (`replace`, `remove`, `destroy`, `dispose`) per R-001, R-010 and R-011
+- [X] T002 [P] Verify `compose.yaml`, `package.json` and `scripts/serve.js` run the existing test and demo commands from `quickstart.md` unchanged; record no new npm packages in `package.json`
+- [X] T003 [P] Verify `src/index.js` needs no Setup change and leave its imports untouched; public entity exports are added in T009 after the skeleton exists, per `contracts/entity-api.md`
 
 ---
 
@@ -37,12 +37,12 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T004 Implement `src/errors/EntityError.js` with the stable codes from `contracts/errors.md`, extending the `EngineError` shape in `src/errors/EngineError.js` and carrying `code`, `message`, `phase`, optional `field` and optional `details` per R-007; keep `RELEASE_FAILED` available for diagnostics without throwing it
-- [ ] T005 [P] Implement the `Entity` skeleton in `src/entity/Entity.js`, honoring `data-model.md` `Entity.id`, `Entity.state`, `Entity._components` and `Entity.owner`; store an immutable identity and owner with an empty internal map, expose only `id`, `state`, `componentNames` and `getComponent(name)`, and reject mutation attempts per `contracts/entity-api.md`
-- [ ] T006 [P] Implement the frozen snapshot builder skeleton in `src/entity/EntityDiagnostics.js`, honoring `data-model.md` `OperationRecord.sequence`, `OperationRecord.operation`, `OperationRecord.entityId`, `OperationRecord.componentName`, `OperationRecord.outcome`, `OperationRecord.code`, `OperationRecord.phase`, `OperationRecord.field`, `ReleaseFailureRecord.code`, `ReleaseFailureRecord.message`, `ReleaseFailureRecord.phase`, `ReleaseFailureRecord.entityId`, `ReleaseFailureRecord.componentName`, `ReleaseFailureRecord.notification`, `DiagnosticsSnapshot.state`, `DiagnosticsSnapshot.entityCount`, `DiagnosticsSnapshot.entityIds`, `DiagnosticsSnapshot.componentCount`, `DiagnosticsSnapshot.lastOperation` and `DiagnosticsSnapshot.lastReleaseFailure` per `contracts/diagnostics.md`
-- [ ] T007 [P] Implement `tests/fakes/FakeComponent.js` and `tests/fakes/FakeEntityObserver.js` with the members and deterministic logging behavior defined in `contracts/testability.md`, including injected sequence numbers, one-shot release failures and diagnostics sampling without mutation
-- [ ] T008 Create a minimal `src/entity/EntityManager.js` skeleton with constructor state `DETACHED`, an empty ordered registry and all internal fields from `data-model.md` `EntityManager.state`, `EntityManager._registry`, `EntityManager._destroyedIds`, `EntityManager._nextId`, `EntityManager._operationSequence`, `EntityManager._lastOperation`, `EntityManager._lastReleaseFailure`, `EntityManager._releasing` and `EntityManager._diagnosticsCache` per R-008, R-009 and R-011; do not implement creation, components or queries yet
-- [ ] T009 Export `Entity`, `EntityManager`, `EntityState`, `EntityManagerState`, `EntityDiagnostics`, `EntityError` and `ENTITY_ERROR_CODES` from `src/index.js` per `contracts/entity-api.md`; keep all feature 001–003 tests passing
+- [X] T004 Implement `src/errors/EntityError.js` with the stable codes from `contracts/errors.md`, extending the `EngineError` shape in `src/errors/EngineError.js` and carrying `code`, `message`, `phase`, optional `field` and optional `details` per R-007; keep `RELEASE_FAILED` available for diagnostics without throwing it
+- [X] T005 [P] Implement the `Entity` skeleton in `src/entity/Entity.js`, honoring `data-model.md` `Entity.id`, `Entity.state`, `Entity._components` and `Entity.owner`; store an immutable identity and owner with an empty internal map, expose only `id`, `state`, `componentNames` and `getComponent(name)`, and reject mutation attempts per `contracts/entity-api.md`
+- [X] T006 [P] Implement the frozen snapshot builder skeleton in `src/entity/EntityDiagnostics.js`, honoring `data-model.md` `OperationRecord.sequence`, `OperationRecord.operation`, `OperationRecord.entityId`, `OperationRecord.componentName`, `OperationRecord.outcome`, `OperationRecord.code`, `OperationRecord.phase`, `OperationRecord.field`, `ReleaseFailureRecord.code`, `ReleaseFailureRecord.message`, `ReleaseFailureRecord.phase`, `ReleaseFailureRecord.entityId`, `ReleaseFailureRecord.componentName`, `ReleaseFailureRecord.notification`, `DiagnosticsSnapshot.state`, `DiagnosticsSnapshot.entityCount`, `DiagnosticsSnapshot.entityIds`, `DiagnosticsSnapshot.componentCount`, `DiagnosticsSnapshot.lastOperation` and `DiagnosticsSnapshot.lastReleaseFailure` per `contracts/diagnostics.md`
+- [X] T007 [P] Implement `tests/fakes/FakeComponent.js` and `tests/fakes/FakeEntityObserver.js` with the members and deterministic logging behavior defined in `contracts/testability.md`, including injected sequence numbers, one-shot release failures and diagnostics sampling without mutation
+- [X] T008 Create a minimal `src/entity/EntityManager.js` skeleton with constructor state `DETACHED`, an empty ordered registry and all internal fields from `data-model.md` `EntityManager.state`, `EntityManager._registry`, `EntityManager._destroyedIds`, `EntityManager._nextId`, `EntityManager._operationSequence`, `EntityManager._lastOperation`, `EntityManager._lastReleaseFailure`, `EntityManager._releasing` and `EntityManager._diagnosticsCache` per R-008, R-009 and R-011; do not implement creation, components or queries yet
+- [X] T009 Export `Entity`, `EntityManager`, `EntityState`, `EntityManagerState`, `EntityDiagnostics`, `EntityError` and `ENTITY_ERROR_CODES` from `src/index.js` per `contracts/entity-api.md`; keep all feature 001–003 tests passing
 
 **Checkpoint**: Foundation ready — user story implementation can now begin.
 
@@ -58,15 +58,15 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T010 [P] [US1] Write `tests/unit/entities.test.js` covering creation, unique stable identities, `entityIds` order, identity resolution by string and reference, `hasEntity`, unknown/destroyed/foreign targets and never-reuse after destruction, citing `data-model.md` `Entity.id`, `Entity.state`, `Entity.owner`, `EntityManager._registry`, `EntityManager._destroyedIds`, `EntityManager._nextId` and `DiagnosticsSnapshot.entityIds`, plus `contracts/errors.md`
-- [ ] T011 [P] [US1] Write `tests/integration/entity-identity.test.js` verifying identity isolation between two managers, no shared counter state and stable behavior across manager lifecycle changes, citing `data-model.md` `Entity.owner`, `EntityManager._registry` and `EntityManager.state` per `contracts/entity-api.md`
+- [X] T010 [P] [US1] Write `tests/unit/entities.test.js` covering creation, unique stable identities, `entityIds` order, identity resolution by string and reference, `hasEntity`, unknown/destroyed/foreign targets and never-reuse after destruction, citing `data-model.md` `Entity.id`, `Entity.state`, `Entity.owner`, `EntityManager._registry`, `EntityManager._destroyedIds`, `EntityManager._nextId` and `DiagnosticsSnapshot.entityIds`, plus `contracts/errors.md`
+- [X] T011 [P] [US1] Write `tests/integration/entity-identity.test.js` verifying identity isolation between two managers, no shared counter state and stable behavior across manager lifecycle changes, citing `data-model.md` `Entity.owner`, `EntityManager._registry` and `EntityManager.state` per `contracts/entity-api.md`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implement `manager.createEntity()` and `manager.entityIds` in `src/entity/EntityManager.js`, assigning manager-scoped identities from `data-model.md` `EntityManager._nextId`, inserting into `EntityManager._registry`, setting `Entity.id` and returning an entity whose `Entity.state` is `LIVE` per R-001; expose identities through frozen `DiagnosticsSnapshot.entityIds` order
-- [ ] T013 [US1] Implement `getEntity(target)` and `hasEntity(target)` in `src/entity/EntityManager.js`, resolving identity strings through `data-model.md` `EntityManager._registry` and `EntityManager._destroyedIds` and entity references through `Entity.owner`, returning only entities whose `Entity.state` is `LIVE` per `contracts/entity-api.md`
-- [ ] T014 [US1] Add target-resolution errors in `src/entity/EntityManager.js`, rejecting invalid targets, foreign owners, destroyed identities and unknown identities with `INVALID_ENTITY`, `FOREIGN_ENTITY`, `ENTITY_DESTROYED` and `UNKNOWN_ENTITY` from `contracts/errors.md`, leaving `data-model.md` `EntityManager._registry` and `EntityManager._destroyedIds` unchanged
-- [ ] T015 [US1] Verify in `src/entity/EntityManager.js` that destruction records identities in `data-model.md` `EntityManager._destroyedIds` without decrementing `EntityManager._nextId` or reinserting into `EntityManager._registry`, satisfying SC-001 per R-011
+- [X] T012 [US1] Implement `manager.createEntity()` and `manager.entityIds` in `src/entity/EntityManager.js`, assigning manager-scoped identities from `data-model.md` `EntityManager._nextId`, inserting into `EntityManager._registry`, setting `Entity.id` and returning an entity whose `Entity.state` is `LIVE` per R-001; expose identities through frozen `DiagnosticsSnapshot.entityIds` order
+- [X] T013 [US1] Implement `getEntity(target)` and `hasEntity(target)` in `src/entity/EntityManager.js`, resolving identity strings through `data-model.md` `EntityManager._registry` and `EntityManager._destroyedIds` and entity references through `Entity.owner`, returning only entities whose `Entity.state` is `LIVE` per `contracts/entity-api.md`
+- [X] T014 [US1] Add target-resolution errors in `src/entity/EntityManager.js`, rejecting invalid targets, foreign owners, destroyed identities and unknown identities with `INVALID_ENTITY`, `FOREIGN_ENTITY`, `ENTITY_DESTROYED` and `UNKNOWN_ENTITY` from `contracts/errors.md`, leaving `data-model.md` `EntityManager._registry` and `EntityManager._destroyedIds` unchanged
+- [X] T015 [US1] Verify in `src/entity/EntityManager.js` that destruction records identities in `data-model.md` `EntityManager._destroyedIds` without decrementing `EntityManager._nextId` or reinserting into `EntityManager._registry`, satisfying SC-001 per R-011
 
 **Checkpoint**: User Story 1 is fully functional and testable independently.
 
@@ -82,15 +82,15 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T016 [P] [US2] Write `tests/unit/components.test.js` covering attachment, read-back, atomic replacement, removal, absent-component rejection, invalid names and invalid values, citing `data-model.md` `Entity._components`, `Component.name`, `Component.value` and `OperationRecord.componentName`, plus `contracts/errors.md`
-- [ ] T017 [P] [US2] Write `tests/integration/entity-composition.test.js` using `tests/fakes/FakeComponent.js` to verify isolation between entities, attachment order in `entity.componentNames`, replaced value identity and one release callback per replacement or removal, citing `data-model.md` `Entity._components` and `Component.releaseContext` per `contracts/testability.md`
+- [X] T016 [P] [US2] Write `tests/unit/components.test.js` covering attachment, read-back, atomic replacement, removal, absent-component rejection, invalid names and invalid values, citing `data-model.md` `Entity._components`, `Component.name`, `Component.value` and `OperationRecord.componentName`, plus `contracts/errors.md`
+- [X] T017 [P] [US2] Write `tests/integration/entity-composition.test.js` using `tests/fakes/FakeComponent.js` to verify isolation between entities, attachment order in `entity.componentNames`, replaced value identity and one release callback per replacement or removal, citing `data-model.md` `Entity._components` and `Component.releaseContext` per `contracts/testability.md`
 
 ### Implementation for User Story 2
 
-- [ ] T018 [US2] Implement `attachComponent(target, name, value)`, `getComponent(target, name)` and `removeComponent(target, name)` in `src/entity/EntityManager.js`, using `data-model.md` `Component.name` and `Component.value` to write, read and delete entries in `Entity._components` through a single map operation per mutation per R-004
-- [ ] T019 [US2] Validate component names and values in `src/entity/EntityManager.js` before any target mutation, rejecting non-string, empty and whitespace-only `Component.name` with `INVALID_COMPONENT_NAME` and null, undefined, primitive or function `Component.value` with `INVALID_COMPONENT_DATA` per `contracts/errors.md` and R-003
-- [ ] T020 [US2] Enforce atomic replacement and removal in `src/entity/EntityManager.js`, installing the new `Component.value` under `Component.name` before releasing the old one and deleting before release on removal, leaving `Entity._components` unchanged for every rejected operation per R-005
-- [ ] T021 [US2] Complete `Entity.getComponent(name)` and `entity.componentNames` in `src/entity/Entity.js`, returning a frozen attachment-order snapshot of `Entity._components` names and rejecting absent `Component.name` reads with `UNKNOWN_COMPONENT` per `contracts/entity-api.md`
+- [X] T018 [US2] Implement `attachComponent(target, name, value)`, `getComponent(target, name)` and `removeComponent(target, name)` in `src/entity/EntityManager.js`, using `data-model.md` `Component.name` and `Component.value` to write, read and delete entries in `Entity._components` through a single map operation per mutation per R-004
+- [X] T019 [US2] Validate component names and values in `src/entity/EntityManager.js` before any target mutation, rejecting non-string, empty and whitespace-only `Component.name` with `INVALID_COMPONENT_NAME` and null, undefined, primitive or function `Component.value` with `INVALID_COMPONENT_DATA` per `contracts/errors.md` and R-003
+- [X] T020 [US2] Enforce atomic replacement and removal in `src/entity/EntityManager.js`, installing the new `Component.value` under `Component.name` before releasing the old one and deleting before release on removal, leaving `Entity._components` unchanged for every rejected operation per R-005
+- [X] T021 [US2] Complete `Entity.getComponent(name)` and `entity.componentNames` in `src/entity/Entity.js`, returning a frozen attachment-order snapshot of `Entity._components` names and rejecting absent `Component.name` reads with `UNKNOWN_COMPONENT` per `contracts/entity-api.md`
 
 **Checkpoint**: User Stories 1 and 2 both work independently.
 
@@ -106,14 +106,14 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T022 [P] [US3] Write `tests/unit/entity-queries.test.js` covering one-name and multi-name requirements, duplicate normalization, empty results, invalid requirements, frozen snapshots and stable order, citing `data-model.md` `QueryRequirement.requiredNames`, `Entity._components`, `EntityManager._registry` and `DiagnosticsSnapshot.entityIds`, plus `contracts/errors.md`
-- [ ] T023 [P] [US3] Write `tests/integration/entity-query.test.js` verifying complete matches, no stale matches, repeated-query order and updates after attach/remove/destroy, citing `data-model.md` `Entity._components`, `EntityManager._registry` and `QueryRequirement.requiredNames` per SC-003 and SC-004
+- [X] T022 [P] [US3] Write `tests/unit/entity-queries.test.js` covering one-name and multi-name requirements, duplicate normalization, empty results, invalid requirements, frozen snapshots and stable order, citing `data-model.md` `QueryRequirement.requiredNames`, `Entity._components`, `EntityManager._registry` and `DiagnosticsSnapshot.entityIds`, plus `contracts/errors.md`
+- [X] T023 [P] [US3] Write `tests/integration/entity-query.test.js` verifying complete matches, no stale matches, repeated-query order and updates after attach/remove/destroy, citing `data-model.md` `Entity._components`, `EntityManager._registry` and `QueryRequirement.requiredNames` per SC-003 and SC-004
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Implement `manager.query(requiredNames)` in `src/entity/EntityManager.js`, validating and normalizing `data-model.md` `QueryRequirement.requiredNames`, rejecting non-array, empty and invalid entries with `INVALID_QUERY`, and testing each live entity's `Entity._components` for every required `Component.name` per R-006
-- [ ] T025 [US3] Return a frozen identity snapshot in creation order from `data-model.md` `EntityManager._registry`, with no entity objects, component values or mutable maps exposed, satisfying FR-010 and the `contracts/entity-api.md` query rules
-- [ ] T026 [US3] Record a successful operation for an empty match and a rejected operation for invalid `data-model.md` `QueryRequirement.requiredNames` in `src/entity/EntityManager.js`, using the `INVALID_QUERY` code and `'requiredNames'` field from `contracts/errors.md` without changing `EntityManager._registry`
+- [X] T024 [US3] Implement `manager.query(requiredNames)` in `src/entity/EntityManager.js`, validating and normalizing `data-model.md` `QueryRequirement.requiredNames`, rejecting non-array, empty and invalid entries with `INVALID_QUERY`, and testing each live entity's `Entity._components` for every required `Component.name` per R-006
+- [X] T025 [US3] Return a frozen identity snapshot in creation order from `data-model.md` `EntityManager._registry`, with no entity objects, component values or mutable maps exposed, satisfying FR-010 and the `contracts/entity-api.md` query rules
+- [X] T026 [US3] Record a successful operation for an empty match and a rejected operation for invalid `data-model.md` `QueryRequirement.requiredNames` in `src/entity/EntityManager.js`, using the `INVALID_QUERY` code and `'requiredNames'` field from `contracts/errors.md` without changing `EntityManager._registry`
 
 **Checkpoint**: User Stories 1–3 work independently.
 
@@ -129,15 +129,15 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T027 [P] [US4] Write `tests/unit/entity-errors.test.js` covering every code in `contracts/errors.md`, validation priority, phase and field rules and no state mutation for invalid targets, names, values, queries and lifecycle operations, citing `data-model.md` `OperationRecord.code`, `OperationRecord.phase`, `OperationRecord.field`, `OperationRecord.outcome`, `EntityManager._registry` and `Entity._components`
-- [ ] T028 [P] [US4] Write `tests/integration/entity-failures.test.js` using `tests/fakes/FakeComponent.js` and `tests/fakes/FakeEntityObserver.js` to verify rejected operations are recorded, diagnostics counts are unchanged and foreign-manager references cannot affect either registry, citing `data-model.md` `Entity.owner`, `EntityManager._lastOperation` and `DiagnosticsSnapshot.lastOperation`
+- [X] T027 [P] [US4] Write `tests/unit/entity-errors.test.js` covering every code in `contracts/errors.md`, validation priority, phase and field rules and no state mutation for invalid targets, names, values, queries and lifecycle operations, citing `data-model.md` `OperationRecord.code`, `OperationRecord.phase`, `OperationRecord.field`, `OperationRecord.outcome`, `EntityManager._registry` and `Entity._components`
+- [X] T028 [P] [US4] Write `tests/integration/entity-failures.test.js` using `tests/fakes/FakeComponent.js` and `tests/fakes/FakeEntityObserver.js` to verify rejected operations are recorded, diagnostics counts are unchanged and foreign-manager references cannot affect either registry, citing `data-model.md` `Entity.owner`, `EntityManager._lastOperation` and `DiagnosticsSnapshot.lastOperation`
 
 ### Implementation for User Story 4
 
-- [ ] T029 [US4] Complete validation priority in `src/entity/EntityManager.js` and `src/entity/Entity.js`, checking `MANAGER_DISPOSED`, `REENTRANT_RELEASE`, name or query shape, target resolution, value and absence in the order defined by `contracts/errors.md`, and throwing `EntityError` with the documented `phase` and `field`
-- [ ] T030 [US4] Record every successful mutation, query and rejection in `src/entity/EntityManager.js`, incrementing `data-model.md` `EntityManager._operationSequence` and replacing `EntityManager._lastOperation` with all `OperationRecord` fields: `sequence`, `operation`, `entityId`, `componentName`, `outcome`, `code`, `phase` and `field` per R-009
-- [ ] T031 [US4] Verify in `src/entity/EntityManager.js` that rejected operations leave `data-model.md` `EntityManager._registry`, `EntityManager._destroyedIds` and `Entity._components` unchanged, and that successful reads do not alter `EntityManager._operationSequence` or `EntityManager._lastOperation` per FR-012 and `contracts/diagnostics.md`
-- [ ] T032 [US4] Enforce the release guard in `src/entity/EntityManager.js` using `data-model.md` `EntityManager._releasing`, rejecting create, attach, remove, destroy, query and dispose calls from release callbacks with `REENTRANT_RELEASE` while allowing reads and diagnostics, per R-008
+- [X] T029 [US4] Complete validation priority in `src/entity/EntityManager.js` and `src/entity/Entity.js`, checking `MANAGER_DISPOSED`, `REENTRANT_RELEASE`, name or query shape, target resolution, value and absence in the order defined by `contracts/errors.md`, and throwing `EntityError` with the documented `phase` and `field`
+- [X] T030 [US4] Record every successful mutation, query and rejection in `src/entity/EntityManager.js`, incrementing `data-model.md` `EntityManager._operationSequence` and replacing `EntityManager._lastOperation` with all `OperationRecord` fields: `sequence`, `operation`, `entityId`, `componentName`, `outcome`, `code`, `phase` and `field` per R-009
+- [X] T031 [US4] Verify in `src/entity/EntityManager.js` that rejected operations leave `data-model.md` `EntityManager._registry`, `EntityManager._destroyedIds` and `Entity._components` unchanged, and that successful reads do not alter `EntityManager._operationSequence` or `EntityManager._lastOperation` per FR-012 and `contracts/diagnostics.md`
+- [X] T032 [US4] Enforce the release guard in `src/entity/EntityManager.js` using `data-model.md` `EntityManager._releasing`, rejecting create, attach, remove, destroy, query and dispose calls from release callbacks with `REENTRANT_RELEASE` while allowing reads and diagnostics, per R-008
 
 **Checkpoint**: User Stories 1–4 work independently.
 
@@ -153,16 +153,16 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T033 [P] [US5] Write `tests/unit/entity-lifecycle.test.js` covering manager transitions, unchanged entities while suspended, exact release counts for replace/remove/destroy/dispose, contained callback failures, reentrant callbacks and fresh-manager state, citing `data-model.md` `EntityManager.state`, `Entity.state`, `Entity._components`, `EntityManager._destroyedIds`, `EntityManager._lastReleaseFailure`, `Component.releaseContext` and `ReleaseFailureRecord.notification`
-- [ ] T034 [P] [US5] Write `tests/integration/entity-engine.test.js` verifying `attachEntities()`, lifecycle mapping, 100 pause/resume/stop cycles with unchanged data, engine disposal mapping and no game loop handoff, citing `data-model.md` `EntityManager.state`, `Entity.state`, `EntityManager._registry` and `contracts/engine-integration.md`
+- [X] T033 [P] [US5] Write `tests/unit/entity-lifecycle.test.js` covering manager transitions, unchanged entities while suspended, exact release counts for replace/remove/destroy/dispose, contained callback failures, reentrant callbacks and fresh-manager state, citing `data-model.md` `EntityManager.state`, `Entity.state`, `Entity._components`, `EntityManager._destroyedIds`, `EntityManager._lastReleaseFailure`, `Component.releaseContext` and `ReleaseFailureRecord.notification`
+- [X] T034 [P] [US5] Write `tests/integration/entity-engine.test.js` verifying `attachEntities()`, lifecycle mapping, 100 pause/resume/stop cycles with unchanged data, engine disposal mapping and no game loop handoff, citing `data-model.md` `EntityManager.state`, `Entity.state`, `EntityManager._registry` and `contracts/engine-integration.md`
 
 ### Implementation for User Story 5
 
-- [ ] T035 [US5] Implement `attach()`, `suspend()` and `resume()` in `src/entity/EntityManager.js` only, changing only `data-model.md` `EntityManager.state` and leaving `Entity.state`, `Entity._components` and `EntityManager._registry` untouched per R-010 and `contracts/lifecycle.md`; T038 owns all `src/engine/Engine.js` mapping
-- [ ] T036 [US5] Implement release handling in `src/entity/EntityManager.js`, invoking `release(context)` first when it is a function and otherwise `dispose(context)` exactly once when it is a function (zero callbacks otherwise) after deleting a value from `data-model.md` `Entity._components`, building frozen `data-model.md` `Component.releaseContext` with `data-model.md` `ReleaseContext.entityId`, `data-model.md` `ReleaseContext.componentName` and `data-model.md` `ReleaseContext.reason`, setting `data-model.md` `EntityManager._releasing` around callbacks, and containing failures into all `ReleaseFailureRecord` fields plus `data-model.md` `EntityManager._lastReleaseFailure` per R-005 and `contracts/lifecycle.md`
-- [ ] T037 [US5] Implement `destroyEntity(target)` and `manager.dispose()` in `src/entity/EntityManager.js`, removing from `EntityManager._registry`, marking `Entity.state` as `DESTROYED`, recording `EntityManager._destroyedIds`, releasing each `Entity._components` entry once and setting terminal `EntityManager.state` per `contracts/lifecycle.md` and R-011, satisfying SC-007 and SC-008
-- [ ] T038 [US5] Add `attachEntities(manager)` and the read-only `entities` getter to `src/engine/Engine.js`, attach during initialization, map pause/stop/resume/start and dispose, add no game loop handoff, and keep `engine.info` unchanged per `contracts/engine-integration.md`
-- [ ] T039 [US5] Verify in `src/entity/EntityManager.js` that a fresh manager after disposal starts with empty `EntityManager._registry`, reset `EntityManager._nextId` and `DETACHED` `EntityManager.state`, satisfying FR-016 per `contracts/entity-api.md`
+- [X] T035 [US5] Implement `attach()`, `suspend()` and `resume()` in `src/entity/EntityManager.js` only, changing only `data-model.md` `EntityManager.state` and leaving `Entity.state`, `Entity._components` and `EntityManager._registry` untouched per R-010 and `contracts/lifecycle.md`; T038 owns all `src/engine/Engine.js` mapping
+- [X] T036 [US5] Implement release handling in `src/entity/EntityManager.js`, invoking `release(context)` first when it is a function and otherwise `dispose(context)` exactly once when it is a function (zero callbacks otherwise) after deleting a value from `data-model.md` `Entity._components`, building frozen `data-model.md` `Component.releaseContext` with `data-model.md` `ReleaseContext.entityId`, `data-model.md` `ReleaseContext.componentName` and `data-model.md` `ReleaseContext.reason`, setting `data-model.md` `EntityManager._releasing` around callbacks, and containing failures into all `ReleaseFailureRecord` fields plus `data-model.md` `EntityManager._lastReleaseFailure` per R-005 and `contracts/lifecycle.md`
+- [X] T037 [US5] Implement `destroyEntity(target)` and `manager.dispose()` in `src/entity/EntityManager.js`, removing from `EntityManager._registry`, marking `Entity.state` as `DESTROYED`, recording `EntityManager._destroyedIds`, releasing each `Entity._components` entry once and setting terminal `EntityManager.state` per `contracts/lifecycle.md` and R-011, satisfying SC-007 and SC-008
+- [X] T038 [US5] Add `attachEntities(manager)` and the read-only `entities` getter to `src/engine/Engine.js`, attach during initialization, map pause/stop/resume/start and dispose, add no game loop handoff, and keep `engine.info` unchanged per `contracts/engine-integration.md`
+- [X] T039 [US5] Verify in `src/entity/EntityManager.js` that a fresh manager after disposal starts with empty `EntityManager._registry`, reset `EntityManager._nextId` and `DETACHED` `EntityManager.state`, satisfying FR-016 per `contracts/entity-api.md`
 
 **Checkpoint**: User Stories 1–5 work independently.
 
@@ -178,14 +178,14 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation.**
 
-- [ ] T040 [P] [US6] Write `tests/unit/diagnostics-entity.test.js` covering frozen nested snapshots, all `DiagnosticsSnapshot`, `OperationRecord` and `ReleaseFailureRecord` fields, no callback or state change on read and disposal observability, citing `data-model.md` `EntityManager._diagnosticsCache`, `EntityManager._lastOperation` and `EntityManager._lastReleaseFailure`
-- [ ] T041 [P] [US6] Write `tests/integration/entity-diagnostics.test.js` verifying `manager.diagnostics` and `engine.entities.diagnostics`, correct counts and identities after mutations, latest rejection and failure, unchanged `engine.info` keys and post-disposal readability per `contracts/diagnostics.md`
+- [X] T040 [P] [US6] Write `tests/unit/diagnostics-entity.test.js` covering frozen nested snapshots, all `DiagnosticsSnapshot`, `OperationRecord` and `ReleaseFailureRecord` fields, no callback or state change on read and disposal observability, citing `data-model.md` `EntityManager._diagnosticsCache`, `EntityManager._lastOperation` and `EntityManager._lastReleaseFailure`
+- [X] T041 [P] [US6] Write `tests/integration/entity-diagnostics.test.js` verifying `manager.diagnostics` and `engine.entities.diagnostics`, correct counts and identities after mutations, latest rejection and failure, unchanged `engine.info` keys and post-disposal readability per `contracts/diagnostics.md`
 
 ### Implementation for User Story 6
 
-- [ ] T042 [US6] Complete the snapshot builder from T006 in `src/entity/EntityDiagnostics.js` so every canonical `data-model.md` `DiagnosticsSnapshot`, `OperationRecord` and `ReleaseFailureRecord` field is built into a frozen nested snapshot without changing its field definition, per `contracts/diagnostics.md`
-- [ ] T043 [US6] Wire `manager.diagnostics` in `src/entity/EntityManager.js` to a cached snapshot built from `data-model.md` `EntityManager._diagnosticsCache`, `EntityManager._lastOperation`, `EntityManager._lastReleaseFailure`, `EntityManager._registry` and `Entity.state`, invalidating only on observable change and never invoking callbacks per FR-020
-- [ ] T044 [US6] Ensure diagnostics in `src/entity/EntityDiagnostics.js` remain readable after disposal with `DISPOSED` state, zero counts, empty identities and retained latest records, and expose the same snapshot through `engine.entities.diagnostics` without adding `engine.info` fields per `contracts/diagnostics.md`
+- [X] T042 [US6] Complete the snapshot builder from T006 in `src/entity/EntityDiagnostics.js` so every canonical `data-model.md` `DiagnosticsSnapshot`, `OperationRecord` and `ReleaseFailureRecord` field is built into a frozen nested snapshot without changing its field definition, per `contracts/diagnostics.md`
+- [X] T043 [US6] Wire `manager.diagnostics` in `src/entity/EntityManager.js` to a cached snapshot built from `data-model.md` `EntityManager._diagnosticsCache`, `EntityManager._lastOperation`, `EntityManager._lastReleaseFailure`, `EntityManager._registry` and `Entity.state`, invalidating only on observable change and never invoking callbacks per FR-020
+- [X] T044 [US6] Ensure diagnostics in `src/entity/EntityDiagnostics.js` remain readable after disposal with `DISPOSED` state, zero counts, empty identities and retained latest records, and expose the same snapshot through `engine.entities.diagnostics` without adding `engine.info` fields per `contracts/diagnostics.md`
 
 **Checkpoint**: All user stories are independently functional.
 
@@ -195,11 +195,11 @@
 
 **Purpose**: Demonstration, documentation, performance evidence and final validation.
 
-- [ ] T045 [P] Create `examples/entity-demo/index.html` and `examples/entity-demo/main.js` using only the public API from `contracts/entity-api.md`, showing entity creation, component attach/replace/remove, identity queries, pause/resume and disposal with live diagnostics
-- [ ] T046 [P] Document entity setup, composition, queries, release callbacks, errors, diagnostics and Docker validation commands in `README.md` using `quickstart.md` as the reference
-- [ ] T047 [P] Implement `tests/integration/entity-soak.test.js` with 1,000 entities, 10,000 queries, 1,000 component operations and 100 pause/resume cycles, verifying no duplicate identities, no stale query matches, exactly-once release per SC-008, bounded records and mean query handoff below 0.167 ms (1 percent of the 16.67 ms frame budget) per `contracts/testability.md`
-- [ ] T048 Audit `src/entity/`, `src/errors/EntityError.js` and `src/index.js` to confirm zero runtime dependencies and no imports from renderer, scene, input, physics, asset or component-specific modules, per FR-021, FR-023 and the constitution
-- [ ] T049 Run full validation from `quickstart.md`: `docker compose run --rm engine-tests npm test`, the soak test, syntax checks and HTTP checks for `examples/entity-demo/` using the existing `scripts/serve.js`
+- [X] T045 [P] Create `examples/entity-demo/index.html` and `examples/entity-demo/main.js` using only the public API from `contracts/entity-api.md`, showing entity creation, component attach/replace/remove, identity queries, pause/resume and disposal with live diagnostics
+- [X] T046 [P] Document entity setup, composition, queries, release callbacks, errors, diagnostics and Docker validation commands in `README.md` using `quickstart.md` as the reference
+- [X] T047 [P] Implement `tests/integration/entity-soak.test.js` with 1,000 entities, 10,000 queries, 1,000 component operations and 100 pause/resume cycles, verifying no duplicate identities, no stale query matches, exactly-once release per SC-008, bounded records and mean query handoff below 0.167 ms (1 percent of the 16.67 ms frame budget) per `contracts/testability.md`
+- [X] T048 Audit `src/entity/`, `src/errors/EntityError.js` and `src/index.js` to confirm zero runtime dependencies and no imports from renderer, scene, input, physics, asset or component-specific modules, per FR-021, FR-023 and the constitution
+- [X] T049 Run full validation from `quickstart.md`: `docker compose run --rm engine-tests npm test`, the soak test, syntax checks and HTTP checks for `examples/entity-demo/` using the existing `scripts/serve.js`
 
 ---
 
