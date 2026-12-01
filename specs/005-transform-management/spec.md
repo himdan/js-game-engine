@@ -8,6 +8,14 @@
 
 **Input**: User description: "Transform management — parent/child transforms with deterministic local and world position, rotation and scale; no rendering or physics behavior in core."
 
+## Clarifications
+
+### Session 2026-11-30
+
+- Q: What convention should local transforms use for rotation units and operation order? → A: Radians; apply scale, then rotation, then translation.
+- Q: When an entity gains or loses a parent, should its stored local values stay unchanged and its world placement be recomputed, or should its current world placement be preserved by adjusting local values? → A: Keep local values unchanged and recompute world placement from the new hierarchy.
+- Q: What should an entity's world-transform read return to callers? → A: A frozen position, rotation and scale snapshot; no matrix is exposed in this increment.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Attach and Read Local Transforms (Priority: P1)
@@ -205,7 +213,7 @@ after disposal.
 - **FR-003**: Local transforms MUST have deterministic defaults for an entity that has just been registered.
 - **FR-004**: The system MUST allow each local field to be read and replaced independently while leaving the other fields unchanged.
 - **FR-005**: Local and world transform reads MUST return immutable snapshots that do not change when later transforms change.
-- **FR-006**: The rotation convention and local operation order MUST be [NEEDS CLARIFICATION: choose rotation units and composition order for local transforms].
+- **FR-006**: Rotation values MUST be expressed in radians, and local composition MUST apply scale, then rotation, then translation.
 - **FR-007**: Scale values MUST be finite and non-zero; position and rotation values MUST be finite.
 - **FR-008**: Rejected updates MUST leave all local values and parent links unchanged.
 - **FR-009**: The system MUST allow one entity to be set as the parent of another and MUST allow a parent link to be removed.
@@ -215,8 +223,8 @@ after disposal.
 - **FR-013**: World transforms MUST apply the complete ancestor chain deterministically and MUST NOT depend on frame timing.
 - **FR-014**: Repeated world-transform reads over unchanged data MUST return equivalent results.
 - **FR-015**: A change to any ancestor MUST be visible to descendants on the next world-transform read without mutating earlier snapshots.
-- **FR-016**: The public world-transform result shape MUST be [NEEDS CLARIFICATION: choose whether to expose a position/rotation/scale snapshot, a matrix, or both].
-- **FR-017**: When a parent link changes, the stored local transform MUST [NEEDS CLARIFICATION: choose whether local values stay unchanged and world placement recomputes, or world placement is preserved by adjusting local values].
+- **FR-016**: The public world-transform result MUST be a frozen position, rotation and scale snapshot and MUST NOT expose a matrix in this increment.
+- **FR-017**: When a parent link changes, the stored local transform MUST remain unchanged and the world transform MUST be recomputed from the new hierarchy.
 - **FR-018**: Destroying a parent MUST detach its direct children to root status without changing their local transforms.
 - **FR-019**: Disposing the transform manager MUST clear all records and parent links, reject later mutating operations and keep diagnostics readable.
 - **FR-020**: A fresh transform manager created after disposal MUST start empty and accept new transform records.
