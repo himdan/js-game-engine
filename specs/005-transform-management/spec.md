@@ -15,6 +15,7 @@
 - Q: What convention should local transforms use for rotation units and operation order? → A: Radians; apply scale, then rotation, then translation.
 - Q: When an entity gains or loses a parent, should its stored local values stay unchanged and its world placement be recomputed, or should its current world placement be preserved by adjusting local values? → A: Keep local values unchanged and recompute world placement from the new hierarchy.
 - Q: What should an entity's world-transform read return to callers? → A: A frozen position, rotation and scale snapshot; no matrix is exposed in this increment.
+- Q: How should transforms stay mathematically exact when a parent scale and child rotation are combined, given that no matrix is exposed? → A: Use one finite, non-zero uniform scalar scale so parent/child composition stays exact as position, rotation and scale.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -214,7 +215,7 @@ after disposal.
 - **FR-004**: The system MUST allow each local field to be read and replaced independently while leaving the other fields unchanged.
 - **FR-005**: Local and world transform reads MUST return immutable snapshots that do not change when later transforms change.
 - **FR-006**: Rotation values MUST be expressed in radians, and local composition MUST apply scale, then rotation, then translation.
-- **FR-007**: Scale values MUST be finite and non-zero; position and rotation values MUST be finite.
+- **FR-007**: Scale MUST be one finite, non-zero uniform scalar; position coordinates and rotation values MUST be finite.
 - **FR-008**: Rejected updates MUST leave all local values and parent links unchanged.
 - **FR-009**: The system MUST allow one entity to be set as the parent of another and MUST allow a parent link to be removed.
 - **FR-010**: An entity MUST have at most one parent, while an entity MAY have any number of children in registration order.
@@ -267,7 +268,7 @@ after disposal.
 
 - The entity system from feature 004 is available and supplies stable entity identities; the transform layer registers those identities rather than creating new entity types.
 - Each transform manager owns its transform records; the same entity identity from another manager is treated as foreign.
-- Scale values are allowed to be negative but not zero; negative values preserve sign and do not collapse the transform.
+- Scale is a single finite, non-zero number applied equally to both axes; negative values preserve reflection and do not collapse the transform.
 - Transform operations remain available while the engine is paused because transforms are not frame-driven in this increment.
 - Rendering, camera, interpolation, animation, collision and physics use of transforms is outside this increment.
 - Snapshot-based world reads are sufficient; no live binding or automatically updating reference is provided.
