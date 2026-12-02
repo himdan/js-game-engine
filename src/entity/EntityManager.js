@@ -29,6 +29,7 @@ export class EntityManager {
     this._releasing = false;
     this._diagnosticsCache = null;
     this._transformObserver = null;
+    this._cameraObserver = null;
   }
 
   get state() {
@@ -56,6 +57,30 @@ export class EntityManager {
       );
     }
     this._transformObserver = observer;
+    return this;
+  }
+
+  attachCameraObserver(observer) {
+    if (
+      observer === null ||
+      typeof observer !== 'object' ||
+      typeof observer.onEntityDestroyed !== 'function' ||
+      typeof observer.onEntityManagerDisposed !== 'function'
+    ) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Invalid camera observer',
+        { phase: 'lifecycle' }
+      );
+    }
+    if (this._cameraObserver !== null && this._cameraObserver !== observer) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'A different camera observer is already attached',
+        { phase: 'lifecycle' }
+      );
+    }
+    this._cameraObserver = observer;
     return this;
   }
 
@@ -297,6 +322,10 @@ export class EntityManager {
       this._transformObserver.onEntityManagerDisposed();
       this._transformObserver = null;
     }
+    if (this._cameraObserver !== null) {
+      this._cameraObserver.onEntityManagerDisposed();
+      this._cameraObserver = null;
+    }
     this._recordOperation('dispose');
     return this;
   }
@@ -313,6 +342,9 @@ export class EntityManager {
     this._invalidateDiagnostics();
     if (this._transformObserver !== null) {
       this._transformObserver.onEntityDestroyed(entity.id);
+    }
+    if (this._cameraObserver !== null) {
+      this._cameraObserver.onEntityDestroyed(entity.id);
     }
   }
 

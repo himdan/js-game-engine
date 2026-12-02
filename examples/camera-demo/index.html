@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Camera and Viewport Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; background: #10131a; color: #e6e9f0; }
+      canvas { background: #1c2230; border: 1px solid #39445c; display: block; }
+      .controls { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      button { padding: 0.5rem 0.9rem; cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: 0.5; }
+      .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+      pre { background: #161b26; border: 1px solid #39445c; padding: 0.75rem; overflow: auto; font-size: 13px; min-height: 14rem; }
+      code { color: #9bd1ff; }
+      #status { color: #9bd1ff; margin-bottom: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Camera and Viewport Demo</h1>
+    <p>
+      A transform hierarchy stays fixed in world space while an orthographic camera pans, rotates
+      and zooms. Screen snapshots are freshly frozen projections; the inverse snapshots return to
+      world space. Bounds clamping, invalid input rejection, active-camera fallback, pause/resume
+      and diagnostics are observable without renderer or frame coupling in the core.
+    </p>
+    <canvas id="game" width="800" height="450"></canvas>
+    <div class="controls">
+      <button id="pan" type="button">Pan</button>
+      <button id="rotate" type="button">Rotate</button>
+      <button id="zoom-in" type="button">Zoom in</button>
+      <button id="zoom-out" type="button">Zoom out</button>
+      <button id="resize" type="button">Resize viewport</button>
+      <button id="set-bounds" type="button">Set bounds</button>
+      <button id="oversize" type="button">Oversize viewport</button>
+      <button id="clear-bounds" type="button">Clear bounds</button>
+      <button id="activate-next" type="button">Activate next</button>
+      <button id="invalid" type="button">Reject zero zoom</button>
+      <button id="destroy" type="button">Destroy active entity</button>
+      <button id="pause" type="button">Pause</button>
+      <button id="resume" type="button">Resume</button>
+      <button id="dispose" type="button">Dispose engine</button>
+      <button id="reset" type="button">Reset demo</button>
+    </div>
+    <div id="status"></div>
+    <div class="panels">
+      <pre id="state"></pre>
+      <pre id="projection"></pre>
+      <pre id="diagnostics"></pre>
+    </div>
+    <pre id="events"></pre>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import { CameraManagerState } from '../camera/config.js';
 import { normalizeConfig } from '../config/EngineConfig.js';
 import { EngineError, ERROR_CODES } from '../errors/EngineError.js';
 import { RuntimeDiagnostics } from '../diagnostics/RuntimeDiagnostics.js';
@@ -34,6 +35,7 @@ export class Engine {
     this._scenes = null;
     this._entities = null;
     this._transforms = null;
+    this._cameras = null;
 
     this._document = dependencies.document ?? globalThis.document;
     this._clock = dependencies.clock ?? new Clock();
@@ -95,7 +97,11 @@ export class Engine {
     ) {
       this._transforms.attach();
     }
+    if (this._cameras !== null && this._cameras.state === CameraManagerState.DETACHED) {
+      this._cameras.attach();
+    }
     this._wireTransformObserver();
+    this._wireCameraObserver();
     this._scenes?.attach();
     this._input?.attach();
     this._state = LifecycleState.INITIALIZED;
@@ -123,6 +129,9 @@ export class Engine {
     if (this._transforms?.state === TransformManagerState.SUSPENDED) {
       this._transforms.resume();
     }
+    if (this._cameras?.state === CameraManagerState.SUSPENDED) {
+      this._cameras.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -146,6 +155,9 @@ export class Engine {
     if (this._transforms?.state === TransformManagerState.ACTIVE) {
       this._transforms.suspend();
     }
+    if (this._cameras?.state === CameraManagerState.ACTIVE) {
+      this._cameras.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
@@ -168,6 +180,9 @@ export class Engine {
     if (this._transforms?.state === TransformManagerState.SUSPENDED) {
       this._transforms.resume();
     }
+    if (this._cameras?.state === CameraManagerState.SUSPENDED) {
+      this._cameras.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -187,6 +202,9 @@ export class Engine {
     }
     if (this._transforms?.state === TransformManagerState.ACTIVE) {
       this._transforms.suspend();
+    }
+    if (this._cameras?.state === CameraManagerState.ACTIVE) {
+      this._cameras.suspend();
     }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
@@ -213,6 +231,9 @@ export class Engine {
       this._transforms.state !== TransformManagerState.DISPOSED
     ) {
       this._transforms.dispose();
+    }
+    if (this._cameras !== null && this._cameras.state !== CameraManagerState.DISPOSED) {
+      this._cameras.dispose();
     }
     this._visibility.detach();
     this._renderer.dispose();
@@ -261,6 +282,7 @@ export class Engine {
     }
     this._entities = manager;
     this._wireTransformObserver();
+    this._wireCameraObserver();
     return this;
   }
 
@@ -275,6 +297,20 @@ export class Engine {
     }
     this._transforms = manager;
     this._wireTransformObserver();
+    return this;
+  }
+
+  attachCameras(manager) {
+    this._assertNotDisposed('attachCameras');
+    if (this._state !== LifecycleState.CREATED || this._cameras !== null) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Cameras can only be attached once while the engine is CREATED',
+        { phase: this._state }
+      );
+    }
+    this._cameras = manager;
+    this._wireCameraObserver();
     return this;
   }
 
@@ -310,6 +346,10 @@ export class Engine {
     return this._transforms;
   }
 
+  get cameras() {
+    return this._cameras;
+  }
+
   get info() {
     return this._diagnostics.snapshot(this._state);
   }
@@ -326,6 +366,13 @@ export class Engine {
     if (this._entities !== null && this._transforms !== null) {
       this._entities.attachTransformObserver(this._transforms);
       this._transforms._entityObserver = this._entities;
+    }
+  }
+
+  _wireCameraObserver() {
+    if (this._entities !== null && this._cameras !== null) {
+      this._entities.attachCameraObserver(this._cameras);
+      this._cameras._entityObserver = this._entities;
     }
   }
 

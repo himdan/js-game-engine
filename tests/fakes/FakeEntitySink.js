@@ -10,6 +10,7 @@ export class FakeEntitySink {
     this._nextId = 0;
     this._live = new Set();
     this._observer = null;
+    this._cameraObserver = null;
     this._samples = [];
     this._disposed = false;
   }
@@ -30,6 +31,22 @@ export class FakeEntitySink {
     return this;
   }
 
+  attachCameraObserver(observer) {
+    if (
+      observer === null ||
+      typeof observer !== 'object' ||
+      typeof observer.onEntityDestroyed !== 'function' ||
+      typeof observer.onEntityManagerDisposed !== 'function'
+    ) {
+      throw invalidTransition('Invalid camera observer');
+    }
+    if (this._cameraObserver !== null && this._cameraObserver !== observer) {
+      throw invalidTransition('A different camera observer is already attached');
+    }
+    this._cameraObserver = observer;
+    return this;
+  }
+
   create() {
     const id = `e${(this._nextId += 1)}`;
     this._live.add(id);
@@ -39,6 +56,7 @@ export class FakeEntitySink {
   destroy(entityId) {
     this._live.delete(entityId);
     this._observer?.onEntityDestroyed(entityId);
+    this._cameraObserver?.onEntityDestroyed(entityId);
     return this;
   }
 
@@ -47,25 +65,31 @@ export class FakeEntitySink {
       return this;
     }
     this._disposed = true;
-    this._observer?.onEntityManagerDisposed();
     this._live.clear();
+    this._observer?.onEntityManagerDisposed();
+    this._cameraObserver?.onEntityManagerDisposed();
     return this;
   }
 
   sample(label, manager) {
     const snapshot = manager.diagnostics;
-    this._samples.push(
-      Object.freeze({
-        label,
-        state: snapshot.state,
-        transformIds: Object.freeze([...snapshot.transformIds]),
-        rootIds: Object.freeze([...snapshot.rootIds]),
-        operation: snapshot.lastOperation
-          ? Object.freeze({ ...snapshot.lastOperation })
-          : null,
-        failure: snapshot.lastFailure ? Object.freeze({ ...snapshot.lastFailure }) : null
-      })
-    );
+    const sample = {
+      label,
+      state: snapshot.state
+    };
+    if (Array.isArray(snapshot.transformIds)) {
+      sample.transformIds = Object.freeze([...snapshot.transformIds]);
+      sample.rootIds = Object.freeze([...snapshot.rootIds]);
+    }
+    if (Array.isArray(snapshot.cameraIds)) {
+      sample.cameraIds = Object.freeze([...snapshot.cameraIds]);
+      sample.activeCameraId = snapshot.activeCameraId;
+    }
+    sample.operation = snapshot.lastOperation
+      ? Object.freeze({ ...snapshot.lastOperation })
+      : null;
+    sample.failure = snapshot.lastFailure ? Object.freeze({ ...snapshot.lastFailure }) : null;
+    this._samples.push(Object.freeze(sample));
     return this;
   }
 

@@ -11,7 +11,10 @@ entities with developer-supplied named components, answers deterministic identit
 and releases components explicitly on replacement, removal, destruction or disposal.
 An optional Transform Management layer registers opaque local spatial state for entities,
 maintains ordered parent/child hierarchies, and resolves frozen world snapshots without
-rendering, physics or frame-driven updates.
+rendering, physics or frame-driven updates. An optional Camera and Viewport layer registers
+opaque orthographic 2D cameras, stores framing and optional world bounds, converts point-like
+world and screen coordinates, and publishes frozen diagnostics without rendering, input, DOM,
+matrix or frame-driven updates.
 
 ## Development environment
 
@@ -28,7 +31,8 @@ Open <http://localhost:8080/examples/minimal-demo/> while `engine-demo` is runni
 The Input System demo is at <http://localhost:8080/examples/input-demo/>, the
 Scene Management demo is at <http://localhost:8080/examples/scene-demo/>, the
 Entity/Component demo is at <http://localhost:8080/examples/entity-demo/>, and the
-Transform Management demo is at <http://localhost:8080/examples/transform-demo/>.
+Transform Management demo is at <http://localhost:8080/examples/transform-demo/>. The
+Camera and Viewport demo is at <http://localhost:8080/examples/camera-demo/>.
 
 Run the soak tests with:
 
@@ -36,6 +40,7 @@ Run the soak tests with:
 docker compose run --rm engine-tests node --test tests/integration/soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/input-soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/scene-soak.test.js
+docker compose run --rm engine-tests node --test tests/integration/camera-soak.test.js
 ```
 
 ## Public API
@@ -261,6 +266,76 @@ docker compose run --rm engine-tests npm test
 docker compose run --rm engine-tests node --test tests/integration/transform-soak.test.js
 ```
 
+## Camera and Viewport
+
+Cameras are opaque records owned by one `CameraManager`. Register an entity identity or `Entity`;
+the first camera activates automatically and later registrations leave that selection unchanged.
+A fresh camera has `position: { x: 0, y: 0 }`, `rotation: 0`, `zoom: 1`,
+`viewport: { width: 1, height: 1 }` and `bounds: null`. Attach the manager before
+`initialize()` to map engine lifecycle states and entity destruction to camera state.
+
+```javascript
+import {
+  CameraManager,
+  CAMERA_ERROR_CODES,
+  Engine,
+  EntityManager
+} from './src/index.js';
+
+const entities = new EntityManager();
+const cameras = new CameraManager();
+const engine = new Engine({ canvas });
+engine.attachEntities(entities);
+engine.attachCameras(cameras);
+await engine.initialize();
+
+const view = entities.createEntity();
+const camera = cameras.register(view); // first registration becomes active
+cameras.setViewport(camera, 640, 360);
+cameras.setPosition(camera, 120, 80);
+cameras.setRotation(camera, Math.PI / 6); // radians, transform orientation
+cameras.setZoom(camera, 2);
+cameras.setBounds(camera, { minX: 0, minY: 0, maxX: 500, maxY: 300 });
+
+const screen = cameras.worldToScreen({ x: 130, y: 90 }); // frozen { x, y }
+const world = cameras.screenToWorld(screen); // inverse within 1e-9
+const state = cameras.getState(); // frozen snapshot; no matrix or live reference
+
+try {
+  cameras.setZoom(camera, 0);
+} catch (error) {
+  if (error.code === CAMERA_ERROR_CODES.INVALID_ZOOM) {
+    // zoom, bounds, position and active selection are unchanged
+  }
+}
+
+entities.destroyEntity(view); // remaining camera becomes active in registration order
+engine.pause(); // camera values and active selection stay unchanged
+engine.resume();
+engine.dispose(); // disposes cameras after transforms, before the renderer
+```
+
+`worldToScreen()` and `screenToWorld()` accept only point-like `{ x, y }` values; project
+`transform.position` explicitly when converting a transform. Forward projection translates by
+the camera center, counter-rotates by negative camera rotation, scales by zoom, then offsets to
+the viewport center; inversion applies the opposite steps. Bounds clamp the axis-aligned visible
+rectangle after position, zoom, viewport or bounds changes and ignore rotation. Oversized
+viewports center within bounds, and `clearBounds()` preserves the resulting stored position.
+
+Manager states are `DETACHED`, `ACTIVE`, `SUSPENDED` and `DISPOSED`; reads and projections stay
+available while suspended, and disposal is terminal and idempotent. Rejections throw
+`CameraError` with stable codes from `CAMERA_ERROR_CODES` and report exact `phase` and `field`
+values. Frozen diagnostics live at `cameras.diagnostics` and `engine.cameras.diagnostics`, never
+in `engine.info`; they expose `state`, `cameraCount`, `cameraIds`, `activeCameraId`,
+`lastOperation` and `lastFailure` and remain readable after disposal.
+
+Validate the subsystem with:
+
+```sh
+docker compose run --rm engine-tests npm test
+docker compose run --rm engine-tests node --test tests/integration/camera-soak.test.js
+```
+
 ## Documentation
 
 ### Engine core lifecycle
@@ -297,3 +372,10 @@ docker compose run --rm engine-tests node --test tests/integration/transform-soa
 - [Implementation plan](specs/005-transform-management/plan.md)
 - [Quickstart and validation guide](specs/005-transform-management/quickstart.md)
 - [Task list](specs/005-transform-management/tasks.md)
+
+### Camera and Viewport
+
+- [Feature specification](specs/006-camera-viewport/spec.md)
+- [Implementation plan](specs/006-camera-viewport/plan.md)
+- [Quickstart and validation guide](specs/006-camera-viewport/quickstart.md)
+- [Task list](specs/006-camera-viewport/tasks.md)

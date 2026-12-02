@@ -21,3 +21,8 @@ export {
 } from './transform/config.js';
 export { TransformDiagnostics } from './transform/TransformDiagnostics.js';
 export { TransformError, TRANSFORM_ERROR_CODES } from './errors/TransformError.js';
+export { Camera } from './camera/Camera.js';
+export { CameraManager } from './camera/CameraManager.js';
+export { CameraState, CameraManagerState } from './camera/config.js';
+export { CameraDiagnostics } from './camera/CameraDiagnostics.js';
+export { CameraError, CAMERA_ERROR_CODES } from './errors/CameraError.js';
