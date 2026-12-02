@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User description: "Transform management — parent/child transforms with deterministic local and world position, rotation and scale; no rendering or physics behavior in core."
 
@@ -253,14 +253,14 @@ after disposal.
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of trials, each registered entity has exactly one transform and distinct local values remain isolated across at least 100 entities.
-- **SC-002**: Across 1,000 local updates, 100% of unchanged fields and untouched entities remain byte-for-byte equivalent.
+- **SC-002**: Across 1,000 local updates, 100% of unchanged fields and untouched entities remain deeply equal with identical field order and frozen nested `position` objects.
 - **SC-003**: Across 1,000 parent/child reads, every world transform reflects all ancestors and no unrelated transform is omitted.
 - **SC-004**: Repeated world-transform reads over unchanged data return equivalent snapshots in 100% of trials.
 - **SC-005**: After any ancestor change, 100% of descendant world reads reflect the change while earlier snapshots remain unchanged.
 - **SC-006**: 100% of invalid values, cycle attempts, unknown targets and foreign links are rejected with a code, message, phase and offending field.
 - **SC-007**: After destroying a parent, 100% of direct children become roots with unchanged local values and no other entity changes.
 - **SC-008**: After manager disposal, zero transform records or parent links remain readable as live and later mutating operations all reject.
-- **SC-009**: Across 100 engine pause, resume and stop cycles, all local values, parent links and world reads remain equivalent in 100% of cases.
+- **SC-009**: Across 100 engine cycles of pause → resume → stop → start, all local values, parent links and world reads remain equivalent in 100% of cases.
 - **SC-010**: With 1,000 entities, 1,000 hierarchy updates and 10,000 world reads, mean world-read handoff stays below 0.167 ms (1 percent of a 16.67 ms frame budget) without a rendering surface.
 - **SC-011**: Diagnostics report correct counts, identities and latest outcomes in 100% of sampled states, including after disposal.
 

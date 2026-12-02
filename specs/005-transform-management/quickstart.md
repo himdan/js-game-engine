@@ -106,9 +106,10 @@ Expected outcomes: [`contracts/engine-integration.md`](./contracts/engine-integr
 docker compose run --rm engine-tests node --test tests/integration/transform-soak.test.js
 ```
 
-Expected outcomes: 1,000 entities, 1,000 updates, 10,000 world reads and 100 pause/resume cycles
-complete with no stale parent links, no broken snapshots, exact diagnostics fields and mean
-world-read handoff below 0.167 ms.
+Expected outcomes: 1,000 entities, 1,000 updates, 10,000 world reads and 100 pause → resume →
+stop → start cycles plus visibility transitions complete with no stale parent links, no broken
+snapshots, exact diagnostics fields and mean world-read handoff below 0.167 ms, measured from
+the start to the end of the read loop with a test-only benchmark clock.
 
 ## Browser demonstration
 

@@ -33,7 +33,7 @@ to it and see the new chain.
 A requested parent that is the target itself or any descendant of the target is rejected with
 `CYCLE_DETECTED` and field `parentId`. Validation walks upward from the proposed parent through
 the current parent links; encountering the target proves a cycle. Because rejection happens
-before the write, the hierarchy is byte-for-byte unchanged.
+before the write, the hierarchy is structurally unchanged with identical field order and frozen snapshots.
 
 | Attempt | Parent resolution | Result |
 |---|---|---|

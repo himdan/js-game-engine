@@ -33,33 +33,37 @@ without frame-driven work or rendering, physics, input or asset coupling.
 
 **Constraints**: No runtime dependencies, no npm install step, no browser or wall-clock dependency in core behavior, no renderer/physics/input/asset imports in transform modules, no game-specific component types
 
-**Scale/Scope**: 1,000 transforms, 10,000 world reads, 100 engine pause/resume cycles, one transform manager attached per engine, one transform per entity
+**Scale/Scope**: 1,000 transforms, 10,000 world reads, 100 pause/resume/stop/visibility cycles, one transform manager attached per engine, one transform per entity
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-| Principle / Constraint | Status | Evidence |
+| Ratified requirement | Status | Evidence |
 |---|---|---|
-| 1 — Specification-Driven Development | Pass | This plan derives from the completed and clarified `005` specification |
-| 2 — Test-First Increments | Pass | Tasks place tests before implementation and preserve the failing-test gate |
-| 3 — Component-Based Architecture | Pass | Transform state is a separate manager keyed by entity identity; no transform type is imposed on entity components |
-| 4 — Rendering Backend Independence | Pass | Transform modules import no renderer, canvas, scene, timing or frame code |
-| 5 — Physics and Collision Separation | Pass | No physics, collision or integration behavior is introduced |
-| 6 — Input Abstraction | Pass | Transform modules import no input module and receive no input events |
-| 7 — Diagnostics and Observability | Pass | Frozen diagnostics expose counts, identities, relationships, latest operation and latest failure |
-| 8 — Explicit Error Handling | Pass | `TransformError` and `TRANSFORM_ERROR_CODES` define stable codes, phases and fields |
-| 9 — Browser Portability and Graceful Failure | Pass | Core behavior uses no DOM, wall clock, performance API, random source or network |
-| 10 — Incremental and Evidence-Based Development | Pass | Scope is limited to local transforms, hierarchy, world reads, lifecycle and diagnostics |
-| Architecture 1 — Independence from editor tooling | Pass | No editor imports or tooling surfaces |
-| Architecture 2 — Game logic independent of renderer | Pass | World transforms are plain data returned to callers; no draw call or renderer context |
-| Architecture 3 — Defined interfaces | Pass | Contracts define public API, hierarchy, math, errors, engine mapping, diagnostics and testability |
-| Architecture 4 — Explicit lifecycle | Pass | `TransformManagerState`, engine mapping and observer disposal are explicit |
-| Architecture 5 — Async asset loading non-blocking | Pass | No asset loading is introduced |
-| Architecture 6 — Independent subsystem configuration | Pass | Transform manager uses no engine config or platform access |
-| Architecture 7 — Internal details do not leak | Pass | Only frozen snapshots and identities are exposed; maps, records and cached matrices stay private |
+| Principle 1 — Native Web Technologies First | Pass | Native ES modules only; no package dependency or another game engine; the browser demo uses the existing Canvas 2D engine surface while transform core uses no platform API |
+| Principle 2 — Modular Architecture and Separation of Concerns | Pass | `src/transform/` is an independent subsystem with explicit contracts in `contracts/`; no circular dependency with scene, renderer, input, physics or asset modules |
+| Principle 3 — Component-Based Game Architecture | Pass | Transforms key stable entity identities without adding game-specific components or inheritance; transformations remain decoupled from rendering, physics and input |
+| Principle 4 — Rendering Backend Independence | Pass | Transform modules import no renderer, canvas or draw call; callers receive frozen data that any backend can consume |
+| Principle 5 — Performance and Resource Efficiency | Pass | World values resolve on demand, diagnostics stay bounded, disposal is explicit, and T047 measures 10,000 reads with a test-only benchmark clock against the 0.167 ms mean threshold |
+| Principle 6 — Extensibility and Reusability | Pass | Public API is documented in `contracts/transform-api.md`; the manager is attachable to any engine and contains no game-specific behavior; extension points have explicit contracts |
+| Principle 7 — Testability and Software Quality | Pass | Unit, integration and soak tests use `node:test`, deterministic fakes and injected inputs; the API exposes no clock, random source, DOM or network dependency |
+| Principle 8 — Developer Experience and Documentation | Pass | Consistent `attach*` naming, documented defaults, diagnostic errors, `README.md`, `quickstart.md` and a browser demo demonstrate real usage |
+| Principle 9 — Browser Compatibility and Platform Independence | Pass | Core behavior uses no DOM or user-agent assumptions; engine visibility changes use the existing platform abstraction; unsupported behavior is expressed through stable errors |
+| Principle 10 — Incremental and Evidence-Based Development | Pass | The full `005` spec chain precedes implementation; ADRs are recorded in `research.md`; acceptance criteria and final validation gates are explicit |
+| Architecture Constraint 1 — Runtime independent of editor tooling | Pass | No editor imports or tooling surfaces are introduced |
+| Architecture Constraint 2 — Game logic independent of renderer implementations | Pass | Transform results are plain frozen data; no renderer context is required |
+| Architecture Constraint 3 — Defined interfaces | Pass | Contracts define API, hierarchy, math, errors, engine mapping, diagnostics and testability |
+| Architecture Constraint 4 — Explicit lifecycle | Pass | `TransformManagerState`, engine mapping and observer unlink behavior are explicit |
+| Architecture Constraint 5 — Async asset loading non-blocking | Pass | No asset loading is introduced or blocked |
+| Architecture Constraint 6 — Independent subsystem configuration | Pass | The transform manager uses no shared engine configuration or platform access |
+| Architecture Constraint 7 — Internal details do not leak | Pass | Only opaque identities, frozen snapshots and frozen diagnostics are exposed; maps, records and cached state stay private |
+| Governance — Specification-Driven Development | Pass | Constitution → spec → plan → tasks → analyze → implement is being followed |
+| Governance — Architectural Decision Records | Pass | `research.md` records ten ADRs with context, decision, alternatives and consequences |
+| Governance — Quality Gate | Pass | Implementation must match the approved spec, include automated tests and documented interfaces, and validate every acceptance criterion before completion |
+| Governance — Compliance Review | Pass | This table is the increment compliance review; final evidence is recorded by T048 and T049 |
 
-No constitution violations were found; complexity tracking is empty.
+No constitution violations were found; no deviation requires a new exception beyond the ADRs in `research.md`. Complexity tracking is empty.
 
 ## Project Structure
 
@@ -88,15 +92,15 @@ src/
 ├── index.js                          # public transform exports
 └── transform/
     ├── config.js                     # TransformState, TransformManagerState, defaults
-    ├── Transform.js                  # opaque record and read-only local snapshot
-    ├── TransformMath.js              # pure PRS validation, rotation and composition
+    ├── Transform.js                  # opaque record and internal local values
+    ├── TransformMath.js              # canonical frozen local/world snapshot builder and PRS composition
     ├── TransformDiagnostics.js       # frozen snapshot builders
     └── TransformManager.js           # registry, hierarchy, queries, lifecycle, diagnostics
 
 tests/
 ├── fakes/
 │   ├── FakeTransformObserver.js      # controlled entity destruction notifications
-│   └── FakeTransformSink.js          # callback recorder for observer wiring
+│   └── FakeEntitySink.js             # controlled entity source and observer wiring
 ├── unit/
 │   ├── transforms.test.js
 │   ├── transform-hierarchy.test.js

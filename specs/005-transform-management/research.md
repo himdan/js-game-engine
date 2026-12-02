@@ -65,8 +65,8 @@ change.
 **Decision**: Reads return frozen nested PRS snapshots shaped as
 `{ position: { x, y }, rotation, scale }`. The wrapper and nested position are frozen, and no
 matrix, transform record, entity, parent, child or manager reference is included. Snapshots
-are created by `src/transform/Transform.js` for local reads and `src/transform/TransformMath.js`
-for world reads; records stay private to `src/transform/TransformManager.js`.
+are created by `src/transform/TransformMath.js` for both local and world reads; records
+stay private to `src/transform/TransformManager.js` and `src/transform/Transform.js`.
 
 **Rationale**: Deep freezing makes accidental caller mutation obvious and keeps earlier
 snapshots stable, which is directly assertable in tests. Excluding live references preserves
@@ -112,7 +112,7 @@ parent destruction.
 scale are untouched, and the next world read resolves from the new hierarchy. The
 `onEntityDestroyed(entityId)` observer hook in `src/entity/EntityManager.js` tells
 `src/transform/TransformManager.js` to detach direct children to root status with unchanged
-local values. The `onEntityManagerDisposed()` hook clears all transform records and links.
+local values. The `onEntityManagerDisposed()` hook only unlinks the observer; entity destruction notifications have already detached affected transforms, and engine disposal clears all remaining records and links.
 
 **Rationale**: Local values remain the single authoring source, so no hidden world-to-local
 conversion is needed. Detaching only direct children preserves each surviving child's own

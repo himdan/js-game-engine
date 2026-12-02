@@ -29,7 +29,7 @@ attached.
 | Member | Behavior |
 |---|---|
 | Constructor | `new FakeEntitySink(options = {})` starts with a fresh `e1`, `e2`, … counter and no attached observer |
-| `attachTransforms(observer)` | Stores one observer idempotently; a different observer is rejected with `INVALID_TRANSITION` |
+| `attachTransformObserver(observer)` | Stores one observer idempotently; a different observer is rejected with `INVALID_TRANSITION` |
 | `create()` | Returns the next deterministic identity string without creating a transform |
 | `destroy(entityId)` | Removes the identity from its live set, then calls `observer.onEntityDestroyed(entityId)` when attached |
 | `dispose()` | Calls `observer.onEntityManagerDisposed()` once when attached, then clears its live set |
@@ -70,9 +70,11 @@ entity destruction and entity manager disposal without a renderer, browser or sc
 ## Soak and performance
 
 The soak fixture registers 1,000 entities, applies 1,000 local or parent updates, performs 10,000
-world reads and runs 100 engine pause/resume cycles. Mean world-read handoff MUST stay below
-0.167 ms (1 percent of a 16.67 ms frame budget), measured inside the injected loop without a
-rendering surface or wall-clock dependency in the API.
+world reads and runs 100 pause → resume → stop → start cycles plus hidden/visible visibility
+transitions. Mean world-read handoff MUST stay below 0.167 ms (1 percent of a 16.67 ms frame
+budget). The test-only benchmark boundary starts immediately before the 10,000-read loop and
+ends immediately after it using `node:perf_hooks.performance.now()`; elapsed time divided by
+10,000 is the mean. No clock, timer or wall-clock dependency is exposed by the transform API.
 
 ## Validation commands
 

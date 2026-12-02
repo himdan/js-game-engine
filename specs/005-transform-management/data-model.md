@@ -125,7 +125,7 @@ never changes a registry, local value or parent link.
 | Field | Type | Description |
 |---|---|---|
 | `sequence` | Monotonic count | Increments once per recorded attempt |
-| `operation` | String | `register`, `setPosition`, `setRotation`, `setScale`, `setParent`, `clearParent`, `getWorld`, `dispose` or a lifecycle token |
+| `operation` | String | `register`, `setPosition`, `setRotation`, `setScale`, `setParent`, `clearParent`, `getLocal`, `getParent`, `getChildren`, `getWorld`, `destroy`, `lifecycle` or `dispose` |
 | `entityId` | String \| `null` | Target identity when applicable |
 | `parentId` | String \| `null` | Parent identity when applicable |
 | `outcome` | `success` \| `rejected` | Result of the attempt |
@@ -133,8 +133,9 @@ never changes a registry, local value or parent link.
 | `phase` | String \| `null` | Failing phase on rejection; `null` on success |
 | `field` | String \| `null` | Offending field such as `target`, `parentId`, `x`, `y`, `rotation` or `scale` |
 
-Successful setters, parent changes, world reads and disposal record operations. Successful
-local, parent, children, identity, state and diagnostics reads do not. Rejected operations
+Successful setters, parent changes, world reads, internal destroy notifications, state-changing
+lifecycle transitions and disposal record operations. Successful local, parent, children,
+identity, state and diagnostics reads and idempotent lifecycle calls do not. Rejected operations
 record the same code, phase and field reported to the caller.
 
 ## Failure Record
@@ -168,6 +169,17 @@ until the next observable change; consumers must not rely on object identity acr
 Reading diagnostics never resolves world transforms and has no visible mutation side effects.
 Diagnostics live at `manager.diagnostics` and `engine.transforms.diagnostics`; no fields are
 added to `engine.info`.
+
+### Relationship Entry
+
+| Field | Type | Description |
+|---|---|---|
+| `entityId` | String | Identity of the described live transform |
+| `parentId` | String \| `null` | Parent identity or `null` for a root |
+| `children` | Frozen `string[]` | Direct child identities in registration order |
+
+One relationship entry exists per live transform in registration order; destroyed and disposed
+transforms are omitted.
 
 ## Entity Observer Hook
 

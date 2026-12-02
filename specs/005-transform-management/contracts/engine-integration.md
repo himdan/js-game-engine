@@ -16,12 +16,12 @@ exactly as in features 001–004.
 
 | Member | Signature | Behavior |
 |---|---|---|
-| Attach observer | `entityManager.attachTransforms(transformManager)` | Optional, idempotent registration of a transform observer on `EntityManager`; called by `Engine` when both managers are attached. |
+| Attach observer | `entityManager.attachTransformObserver(transformManager)` | Optional, idempotent registration of a transform observer on `EntityManager`; called by `Engine` when both managers are attached. |
 | Entity destroyed notification | `entityManager.destroyEntity(target)` | Calls `observer.onEntityDestroyed(id)` after the entity is removed from the live registry, with the destroyed identity `id`. |
 | Entity manager disposal notification | `entityManager.dispose()` | Calls `observer.onEntityManagerDisposed()` once after all live entities have been destroyed. |
 
 The hook is additive and MUST NOT change feature 004 behavior when no transform manager is
-attached. Repeated `attachTransforms()` calls with the same observer are no-ops; a different
+attached. Repeated `attachTransformObserver()` calls with the same observer are no-ops; a different
 observer while one is attached is rejected with `EngineError.INVALID_TRANSITION`. Direct calls by
 client code are allowed, but the engine owns the wiring when both managers are attached.
 
