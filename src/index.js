@@ -13,3 +13,11 @@ export { EntityManager } from './entity/EntityManager.js';
 export { EntityState, EntityManagerState } from './entity/config.js';
 export { EntityDiagnostics } from './entity/EntityDiagnostics.js';
 export { EntityError, ENTITY_ERROR_CODES } from './errors/EntityError.js';
+export { Transform } from './transform/Transform.js';
+export { TransformManager } from './transform/TransformManager.js';
+export {
+  TransformState,
+  TransformManagerState
+} from './transform/config.js';
+export { TransformDiagnostics } from './transform/TransformDiagnostics.js';
+export { TransformError, TRANSFORM_ERROR_CODES } from './errors/TransformError.js';

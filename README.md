@@ -9,6 +9,9 @@ Management layer owns a flat registry with one active scene and hands one update
 render notification to that scene per frame. An optional Entity/Component layer stores opaque
 entities with developer-supplied named components, answers deterministic identity queries,
 and releases components explicitly on replacement, removal, destruction or disposal.
+An optional Transform Management layer registers opaque local spatial state for entities,
+maintains ordered parent/child hierarchies, and resolves frozen world snapshots without
+rendering, physics or frame-driven updates.
 
 ## Development environment
 
@@ -23,8 +26,9 @@ docker compose up --build engine-demo
 
 Open <http://localhost:8080/examples/minimal-demo/> while `engine-demo` is running.
 The Input System demo is at <http://localhost:8080/examples/input-demo/>, the
-Scene Management demo is at <http://localhost:8080/examples/scene-demo/>, and the
-Entity/Component demo is at <http://localhost:8080/examples/entity-demo/>.
+Scene Management demo is at <http://localhost:8080/examples/scene-demo/>, the
+Entity/Component demo is at <http://localhost:8080/examples/entity-demo/>, and the
+Transform Management demo is at <http://localhost:8080/examples/transform-demo/>.
 
 Run the soak tests with:
 
@@ -189,6 +193,72 @@ Validate the subsystem with the Docker environment:
 ```sh
 docker compose run --rm engine-tests npm test
 docker compose run --rm engine-tests node --test tests/integration/entity-soak.test.js
+docker compose run --rm engine-tests node --test tests/integration/transform-soak.test.js
+```
+
+## Transform Management
+
+Transforms are opaque records owned by one `TransformManager`; the engine never defines game
+components or renders them. Register an entity identity or `Entity`, then read and replace local
+position, rotation and scale independently. Rotation is in radians, composition applies scale →
+rotation → translation, and scale is one finite non-zero uniform scalar. Local and world reads
+return new deeply frozen snapshots with no matrix.
+
+```javascript
+import {
+  Engine,
+  EntityManager,
+  TransformManager,
+  TRANSFORM_ERROR_CODES
+} from './src/index.js';
+
+const entities = new EntityManager();
+const transforms = new TransformManager();
+const engine = new Engine({ canvas });
+engine.attachEntities(entities);
+engine.attachTransforms(transforms);
+await engine.initialize(); // attaches both managers and wires the observer
+
+const root = entities.createEntity(); // e1
+const child = entities.createEntity(); // e2
+transforms.register(root);
+transforms.register(child);
+
+transforms.setPosition(root, 10, 20);
+transforms.setRotation(child, Math.PI / 4);
+transforms.setScale(child, 2);
+transforms.setParent(child, root); // local values stay unchanged
+
+const local = transforms.getLocal(child); // frozen { position, rotation, scale }
+const world = transforms.getWorld(child); // frozen snapshot; no matrix
+
+try {
+  transforms.setParent(root, child);
+} catch (error) {
+  if (error.code === TRANSFORM_ERROR_CODES.CYCLE_DETECTED) {
+    // the existing hierarchy was not changed
+  }
+}
+
+entities.destroyEntity(root); // direct children become roots with unchanged locals
+engine.pause(); // transform manager suspends without changing spatial data
+engine.resume();
+engine.dispose(); // scenes → entities → transforms → renderer → input
+```
+
+Children are ordered by registration, not by when parent links were assigned. Manager states are
+`DETACHED`, `ACTIVE`, `SUSPENDED` and `DISPOSED`; only `DISPOSED` is terminal. Rejections throw
+`TransformError` with stable codes from `TRANSFORM_ERROR_CODES`, and failed operations leave
+values and parent links unchanged. Diagnostics live at `transforms.diagnostics` and
+`engine.transforms.diagnostics`, never in `engine.info`. The frozen snapshot exposes `state`,
+`transformCount`, `transformIds`, `rootIds`, `relationships`, `lastOperation` and `lastFailure`,
+and remains readable after disposal.
+
+Validate the subsystem with:
+
+```sh
+docker compose run --rm engine-tests npm test
+docker compose run --rm engine-tests node --test tests/integration/transform-soak.test.js
 ```
 
 ## Documentation
@@ -220,3 +290,10 @@ docker compose run --rm engine-tests node --test tests/integration/entity-soak.t
 - [Implementation plan](specs/004-entity-component-system/plan.md)
 - [Quickstart and validation guide](specs/004-entity-component-system/quickstart.md)
 - [Task list](specs/004-entity-component-system/tasks.md)
+
+### Transform Management
+
+- [Feature specification](specs/005-transform-management/spec.md)
+- [Implementation plan](specs/005-transform-management/plan.md)
+- [Quickstart and validation guide](specs/005-transform-management/quickstart.md)
+- [Task list](specs/005-transform-management/tasks.md)

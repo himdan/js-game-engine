@@ -9,6 +9,7 @@ import { TimeService } from '../time/TimeService.js';
 import { InputState } from '../input/InputController.js';
 import { ManagerState } from '../scene/config.js';
 import { EntityManagerState } from '../entity/config.js';
+import { TransformManagerState } from '../transform/config.js';
 import { GameLoop } from './GameLoop.js';
 import { assertTransition, LifecycleState } from './LifecycleState.js';
 
@@ -32,6 +33,7 @@ export class Engine {
     this._input = null;
     this._scenes = null;
     this._entities = null;
+    this._transforms = null;
 
     this._document = dependencies.document ?? globalThis.document;
     this._clock = dependencies.clock ?? new Clock();
@@ -87,6 +89,13 @@ export class Engine {
     if (this._entities !== null && this._entities.state === EntityManagerState.DETACHED) {
       this._entities.attach();
     }
+    if (
+      this._transforms !== null &&
+      this._transforms.state === TransformManagerState.DETACHED
+    ) {
+      this._transforms.attach();
+    }
+    this._wireTransformObserver();
     this._scenes?.attach();
     this._input?.attach();
     this._state = LifecycleState.INITIALIZED;
@@ -111,6 +120,9 @@ export class Engine {
     if (this._entities?.state === EntityManagerState.SUSPENDED) {
       this._entities.resume();
     }
+    if (this._transforms?.state === TransformManagerState.SUSPENDED) {
+      this._transforms.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -131,6 +143,9 @@ export class Engine {
     if (this._entities?.state === EntityManagerState.ACTIVE) {
       this._entities.suspend();
     }
+    if (this._transforms?.state === TransformManagerState.ACTIVE) {
+      this._transforms.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
@@ -150,6 +165,9 @@ export class Engine {
     if (this._entities?.state === EntityManagerState.SUSPENDED) {
       this._entities.resume();
     }
+    if (this._transforms?.state === TransformManagerState.SUSPENDED) {
+      this._transforms.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -166,6 +184,9 @@ export class Engine {
     this._state = LifecycleState.STOPPED;
     if (this._entities?.state === EntityManagerState.ACTIVE) {
       this._entities.suspend();
+    }
+    if (this._transforms?.state === TransformManagerState.ACTIVE) {
+      this._transforms.suspend();
     }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
@@ -186,6 +207,12 @@ export class Engine {
       this._entities.state !== EntityManagerState.DISPOSED
     ) {
       this._entities.dispose();
+    }
+    if (
+      this._transforms !== null &&
+      this._transforms.state !== TransformManagerState.DISPOSED
+    ) {
+      this._transforms.dispose();
     }
     this._visibility.detach();
     this._renderer.dispose();
@@ -233,6 +260,21 @@ export class Engine {
       );
     }
     this._entities = manager;
+    this._wireTransformObserver();
+    return this;
+  }
+
+  attachTransforms(manager) {
+    this._assertNotDisposed('attachTransforms');
+    if (this._state !== LifecycleState.CREATED || this._transforms !== null) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Transforms can only be attached once while the engine is CREATED',
+        { phase: this._state }
+      );
+    }
+    this._transforms = manager;
+    this._wireTransformObserver();
     return this;
   }
 
@@ -264,6 +306,10 @@ export class Engine {
     return this._entities;
   }
 
+  get transforms() {
+    return this._transforms;
+  }
+
   get info() {
     return this._diagnostics.snapshot(this._state);
   }
@@ -274,6 +320,13 @@ export class Engine {
 
   get diagnosticsNotices() {
     return this._diagnosticsNotices;
+  }
+
+  _wireTransformObserver() {
+    if (this._entities !== null && this._transforms !== null) {
+      this._entities.attachTransformObserver(this._transforms);
+      this._transforms._entityObserver = this._entities;
+    }
   }
 
   _assertNotDisposed(operation) {

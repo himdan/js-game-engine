@@ -1,4 +1,5 @@
 import { EntityError, ENTITY_ERROR_CODES } from '../errors/EntityError.js';
+import { EngineError, ERROR_CODES } from '../errors/EngineError.js';
 import {
   EntityManagerState,
   EntityState,
@@ -27,10 +28,35 @@ export class EntityManager {
     this._lastReleaseFailure = null;
     this._releasing = false;
     this._diagnosticsCache = null;
+    this._transformObserver = null;
   }
 
   get state() {
     return this._state;
+  }
+
+  attachTransformObserver(observer) {
+    if (
+      observer === null ||
+      typeof observer !== 'object' ||
+      typeof observer.onEntityDestroyed !== 'function' ||
+      typeof observer.onEntityManagerDisposed !== 'function'
+    ) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Invalid transform observer',
+        { phase: 'lifecycle' }
+      );
+    }
+    if (this._transformObserver !== null && this._transformObserver !== observer) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'A different transform observer is already attached',
+        { phase: 'lifecycle' }
+      );
+    }
+    this._transformObserver = observer;
+    return this;
   }
 
   get entityIds() {
@@ -267,6 +293,10 @@ export class EntityManager {
     for (const entity of [...this._registry.values()]) {
       this._destroyEntityInternal(entity, RELEASE_REASONS.DISPOSE);
     }
+    if (this._transformObserver !== null) {
+      this._transformObserver.onEntityManagerDisposed();
+      this._transformObserver = null;
+    }
     this._recordOperation('dispose');
     return this;
   }
@@ -281,6 +311,9 @@ export class EntityManager {
       this._releaseValue(entity.id, name, value, reason);
     }
     this._invalidateDiagnostics();
+    if (this._transformObserver !== null) {
+      this._transformObserver.onEntityDestroyed(entity.id);
+    }
   }
 
   _releaseValue(entityId, componentName, value, reason) {
