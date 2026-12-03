@@ -17,7 +17,9 @@ world and screen coordinates, and publishes frozen diagnostics without rendering
 matrix or frame-driven updates. An optional Asset Loading layer registers opaque load requests,
 records non-blocking completions and failures delivered by the caller, releases or disposes them
 explicitly, and publishes frozen diagnostics without decoding, rendering, DOM, network or
-game-specific behavior.
+game-specific behavior. An optional Physics and Collision layer registers opaque 2D colliders,
+advances them by explicit fixed steps, publishes frozen collision observations and diagnostics, and
+follows engine lifecycle without rendering, DOM, network or wall-clock coupling.
 
 ## Development environment
 
@@ -35,8 +37,9 @@ The Input System demo is at <http://localhost:8080/examples/input-demo/>, the
 Scene Management demo is at <http://localhost:8080/examples/scene-demo/>, the
 Entity/Component demo is at <http://localhost:8080/examples/entity-demo/>, and the
 Transform Management demo is at <http://localhost:8080/examples/transform-demo/>. The
-Camera and Viewport demo is at <http://localhost:8080/examples/camera-demo/>, and the
-Asset Loading demo is at <http://localhost:8080/examples/asset-demo/>.
+Camera and Viewport demo is at <http://localhost:8080/examples/camera-demo/>, the
+Asset Loading demo is at <http://localhost:8080/examples/asset-demo/>, and the
+Physics and Collision demo is at <http://localhost:8080/examples/physics-demo/>.
 
 Run the soak tests with:
 
@@ -46,6 +49,7 @@ docker compose run --rm engine-tests node --test tests/integration/input-soak.te
 docker compose run --rm engine-tests node --test tests/integration/scene-soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/camera-soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/asset-soak.test.js
+docker compose run --rm engine-tests node --test tests/integration/physics-soak.test.js
 ```
 
 ## Public API
@@ -403,6 +407,59 @@ docker compose run --rm engine-tests node --test tests/integration/asset-engine.
 docker compose run --rm engine-tests node --test tests/integration/asset-soak.test.js
 ```
 
+## Physics and Collision
+
+Physics is an optional, dependency-free 2D subsystem owned by one `PhysicsManager`. Register opaque
+colliders with a trimmed unique name, opaque owner reference, and an axis-aligned rectangle or
+circle shape. Motion advances only through explicit `step(delta)` calls; there is no wall-clock,
+frame, DOM, renderer, input, asset or network coupling.
+
+```javascript
+import {
+  Engine,
+  PHYSICS_ERROR_CODES,
+  PhysicsManager
+} from './src/index.js';
+
+const physics = new PhysicsManager();
+const engine = new Engine({ canvas });
+engine.attachPhysics(physics);
+await engine.initialize();
+
+const a = physics.register('a', ownerA, { type: 'rectangle', width: 20, height: 20 }, { x: 0, y: 0, velocityX: 10 });
+const b = physics.register('b', ownerB, { type: 'circle', radius: 10 }, { x: 15, y: 0 });
+physics.step(0.016);
+
+const observation = physics.collisions(); // frozen current/entered/exited pairs
+console.log(observation.currentPairs);
+
+try {
+  physics.step(0);
+} catch (error) {
+  if (error.code === PHYSICS_ERROR_CODES.INVALID_STEP) {
+    // no collider changed; rejection is recorded in diagnostics
+  }
+}
+
+physics.release(a);
+engine.dispose(); // scenes → entities → transforms → cameras → assets → physics → renderer → input
+```
+
+Manager states are `DETACHED`, `ACTIVE`, `SUSPENDED` and `DISPOSED`; `DISPOSED` is terminal and
+repeated disposal is idempotent. Collider snapshots and collision observations are frozen manager-owned
+views; only the `owner` reference remains opaque caller data. Overlap requires strict positive
+intersection; edge/tangent contact does not overlap. Diagnostics live at `physics.diagnostics` and
+`engine.physics.diagnostics`, never in `engine.info`.
+
+Validate the subsystem with:
+
+```sh
+docker compose run --rm engine-tests npm test
+docker compose run --rm engine-tests node --test tests/unit/physics.test.js
+docker compose run --rm engine-tests node --test tests/integration/physics-engine.test.js
+docker compose run --rm engine-tests node --test tests/integration/physics-soak.test.js
+```
+
 ## Documentation
 
 ### Engine core lifecycle
@@ -453,3 +510,10 @@ docker compose run --rm engine-tests node --test tests/integration/asset-soak.te
 - [Implementation plan](specs/007-asset-loading/plan.md)
 - [Quickstart and validation guide](specs/007-asset-loading/quickstart.md)
 - [Task list](specs/007-asset-loading/tasks.md)
+
+### Physics and Collision
+
+- [Feature specification](specs/008-physics-collision/spec.md)
+- [Implementation plan](specs/008-physics-collision/plan.md)
+- [Quickstart and validation guide](specs/008-physics-collision/quickstart.md)
+- [Task list](specs/008-physics-collision/tasks.md)

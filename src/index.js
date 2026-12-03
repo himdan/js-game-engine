@@ -31,3 +31,8 @@ export { AssetManager } from './asset/AssetManager.js';
 export { AssetState, AssetManagerState } from './asset/config.js';
 export { AssetDiagnostics } from './asset/AssetDiagnostics.js';
 export { AssetError, ASSET_ERROR_CODES } from './errors/AssetError.js';
+export { Collider } from './physics/Collider.js';
+export { PhysicsManager } from './physics/PhysicsManager.js';
+export { ColliderState, PhysicsManagerState } from './physics/config.js';
+export { PhysicsDiagnostics } from './physics/PhysicsDiagnostics.js';
+export { PhysicsError, PHYSICS_ERROR_CODES } from './errors/PhysicsError.js';

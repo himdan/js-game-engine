@@ -1,5 +1,6 @@
 import { AssetManagerState } from '../asset/config.js';
 import { CameraManagerState } from '../camera/config.js';
+import { PhysicsManagerState } from '../physics/config.js';
 import { normalizeConfig } from '../config/EngineConfig.js';
 import { EngineError, ERROR_CODES } from '../errors/EngineError.js';
 import { RuntimeDiagnostics } from '../diagnostics/RuntimeDiagnostics.js';
@@ -38,6 +39,7 @@ export class Engine {
     this._transforms = null;
     this._cameras = null;
     this._assets = null;
+    this._physics = null;
 
     this._document = dependencies.document ?? globalThis.document;
     this._clock = dependencies.clock ?? new Clock();
@@ -105,6 +107,9 @@ export class Engine {
     if (this._assets !== null && this._assets.state === AssetManagerState.DETACHED) {
       this._assets.attach();
     }
+    if (this._physics !== null && this._physics.state === PhysicsManagerState.DETACHED) {
+      this._physics.attach();
+    }
     this._wireTransformObserver();
     this._wireCameraObserver();
     this._scenes?.attach();
@@ -169,6 +174,9 @@ export class Engine {
     if (this._assets?.state === AssetManagerState.ACTIVE) {
       this._assets.suspend();
     }
+    if (this._physics?.state === PhysicsManagerState.ACTIVE) {
+      this._physics.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
@@ -197,6 +205,9 @@ export class Engine {
     if (this._assets?.state === AssetManagerState.SUSPENDED) {
       this._assets.resume();
     }
+    if (this._physics?.state === PhysicsManagerState.SUSPENDED) {
+      this._physics.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -222,6 +233,9 @@ export class Engine {
     }
     if (this._assets?.state === AssetManagerState.ACTIVE) {
       this._assets.suspend();
+    }
+    if (this._physics?.state === PhysicsManagerState.ACTIVE) {
+      this._physics.suspend();
     }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
@@ -254,6 +268,9 @@ export class Engine {
     }
     if (this._assets !== null && this._assets.state !== AssetManagerState.DISPOSED) {
       this._assets.dispose();
+    }
+    if (this._physics !== null && this._physics.state !== PhysicsManagerState.DISPOSED) {
+      this._physics.dispose();
     }
     this._visibility.detach();
     this._renderer.dispose();
@@ -347,6 +364,19 @@ export class Engine {
     return this;
   }
 
+  attachPhysics(manager) {
+    this._assertNotDisposed('attachPhysics');
+    if (this._state !== LifecycleState.CREATED || this._physics !== null) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Physics can only be attached once while the engine is CREATED',
+        { phase: this._state }
+      );
+    }
+    this._physics = manager;
+    return this;
+  }
+
   setUpdateHook(hook) {
     this._assertNotDisposed('setUpdateHook');
     this._loop.setHooks(hook, this._renderHook);
@@ -385,6 +415,10 @@ export class Engine {
 
   get assets() {
     return this._assets;
+  }
+
+  get physics() {
+    return this._physics;
   }
 
   get info() {
