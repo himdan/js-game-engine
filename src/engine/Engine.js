@@ -1,3 +1,4 @@
+import { AssetManagerState } from '../asset/config.js';
 import { CameraManagerState } from '../camera/config.js';
 import { normalizeConfig } from '../config/EngineConfig.js';
 import { EngineError, ERROR_CODES } from '../errors/EngineError.js';
@@ -36,6 +37,7 @@ export class Engine {
     this._entities = null;
     this._transforms = null;
     this._cameras = null;
+    this._assets = null;
 
     this._document = dependencies.document ?? globalThis.document;
     this._clock = dependencies.clock ?? new Clock();
@@ -100,6 +102,9 @@ export class Engine {
     if (this._cameras !== null && this._cameras.state === CameraManagerState.DETACHED) {
       this._cameras.attach();
     }
+    if (this._assets !== null && this._assets.state === AssetManagerState.DETACHED) {
+      this._assets.attach();
+    }
     this._wireTransformObserver();
     this._wireCameraObserver();
     this._scenes?.attach();
@@ -132,6 +137,9 @@ export class Engine {
     if (this._cameras?.state === CameraManagerState.SUSPENDED) {
       this._cameras.resume();
     }
+    if (this._assets?.state === AssetManagerState.SUSPENDED) {
+      this._assets.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -158,6 +166,9 @@ export class Engine {
     if (this._cameras?.state === CameraManagerState.ACTIVE) {
       this._cameras.suspend();
     }
+    if (this._assets?.state === AssetManagerState.ACTIVE) {
+      this._assets.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
@@ -183,6 +194,9 @@ export class Engine {
     if (this._cameras?.state === CameraManagerState.SUSPENDED) {
       this._cameras.resume();
     }
+    if (this._assets?.state === AssetManagerState.SUSPENDED) {
+      this._assets.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -205,6 +219,9 @@ export class Engine {
     }
     if (this._cameras?.state === CameraManagerState.ACTIVE) {
       this._cameras.suspend();
+    }
+    if (this._assets?.state === AssetManagerState.ACTIVE) {
+      this._assets.suspend();
     }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
@@ -234,6 +251,9 @@ export class Engine {
     }
     if (this._cameras !== null && this._cameras.state !== CameraManagerState.DISPOSED) {
       this._cameras.dispose();
+    }
+    if (this._assets !== null && this._assets.state !== AssetManagerState.DISPOSED) {
+      this._assets.dispose();
     }
     this._visibility.detach();
     this._renderer.dispose();
@@ -314,6 +334,19 @@ export class Engine {
     return this;
   }
 
+  attachAssets(manager) {
+    this._assertNotDisposed('attachAssets');
+    if (this._state !== LifecycleState.CREATED || this._assets !== null) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Assets can only be attached once while the engine is CREATED',
+        { phase: this._state }
+      );
+    }
+    this._assets = manager;
+    return this;
+  }
+
   setUpdateHook(hook) {
     this._assertNotDisposed('setUpdateHook');
     this._loop.setHooks(hook, this._renderHook);
@@ -348,6 +381,10 @@ export class Engine {
 
   get cameras() {
     return this._cameras;
+  }
+
+  get assets() {
+    return this._assets;
   }
 
   get info() {

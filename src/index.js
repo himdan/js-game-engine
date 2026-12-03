@@ -26,3 +26,8 @@ export { CameraManager } from './camera/CameraManager.js';
 export { CameraState, CameraManagerState } from './camera/config.js';
 export { CameraDiagnostics } from './camera/CameraDiagnostics.js';
 export { CameraError, CAMERA_ERROR_CODES } from './errors/CameraError.js';
+export { Asset } from './asset/Asset.js';
+export { AssetManager } from './asset/AssetManager.js';
+export { AssetState, AssetManagerState } from './asset/config.js';
+export { AssetDiagnostics } from './asset/AssetDiagnostics.js';
+export { AssetError, ASSET_ERROR_CODES } from './errors/AssetError.js';

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Asset Loading Demo</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; background: #10131a; color: #e6e9f0; }
+      p { max-width: 70rem; }
+      canvas { background: #1c2230; border: 1px solid #39445c; display: block; margin-bottom: 1rem; }
+      .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+      button { padding: 0.5rem 0.9rem; cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: 0.5; }
+      .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      pre { background: #161b26; border: 1px solid #39445c; padding: 0.75rem; overflow: auto; font-size: 13px; min-height: 14rem; }
+      #status { color: #9bd1ff; }
+      code { color: #9bd1ff; }
+    </style>
+  </head>
+  <body>
+    <h1>Asset Loading Demo</h1>
+    <p>
+      Assets are opaque caller-supplied references. The manager records requests and injected
+      completions; outcomes are observed only by reading state. This demo uses no network, file
+      loader, decoder, renderer asset, callback or separate completion signal.
+    </p>
+    <canvas id="game" width="640" height="180"></canvas>
+    <div class="controls">
+      <button id="request" type="button">Request pending loads</button>
+      <button id="complete" type="button">Complete one load</button>
+      <button id="fail" type="button">Fail one load</button>
+      <button id="release" type="button">Release one asset</button>
+      <button id="invalid" type="button">Reject duplicate name</button>
+      <button id="pause" type="button">Pause engine</button>
+      <button id="resume" type="button">Resume engine</button>
+      <button id="dispose" type="button">Dispose engine</button>
+      <button id="reset" type="button">Reset demo</button>
+    </div>
+    <div id="status"></div>
+    <div class="panels">
+      <pre id="states"></pre>
+      <pre id="diagnostics"></pre>
+    </div>
+    <pre id="events"></pre>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

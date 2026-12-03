@@ -14,7 +14,10 @@ maintains ordered parent/child hierarchies, and resolves frozen world snapshots 
 rendering, physics or frame-driven updates. An optional Camera and Viewport layer registers
 opaque orthographic 2D cameras, stores framing and optional world bounds, converts point-like
 world and screen coordinates, and publishes frozen diagnostics without rendering, input, DOM,
-matrix or frame-driven updates.
+matrix or frame-driven updates. An optional Asset Loading layer registers opaque load requests,
+records non-blocking completions and failures delivered by the caller, releases or disposes them
+explicitly, and publishes frozen diagnostics without decoding, rendering, DOM, network or
+game-specific behavior.
 
 ## Development environment
 
@@ -32,7 +35,8 @@ The Input System demo is at <http://localhost:8080/examples/input-demo/>, the
 Scene Management demo is at <http://localhost:8080/examples/scene-demo/>, the
 Entity/Component demo is at <http://localhost:8080/examples/entity-demo/>, and the
 Transform Management demo is at <http://localhost:8080/examples/transform-demo/>. The
-Camera and Viewport demo is at <http://localhost:8080/examples/camera-demo/>.
+Camera and Viewport demo is at <http://localhost:8080/examples/camera-demo/>, and the
+Asset Loading demo is at <http://localhost:8080/examples/asset-demo/>.
 
 Run the soak tests with:
 
@@ -41,6 +45,7 @@ docker compose run --rm engine-tests node --test tests/integration/soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/input-soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/scene-soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/camera-soak.test.js
+docker compose run --rm engine-tests node --test tests/integration/asset-soak.test.js
 ```
 
 ## Public API
@@ -336,6 +341,68 @@ docker compose run --rm engine-tests npm test
 docker compose run --rm engine-tests node --test tests/integration/camera-soak.test.js
 ```
 
+## Asset Loading
+
+Assets are opaque requests owned by one `AssetManager`. Register a trimmed, unique logical name
+and a present source reference; a fresh asset is `PENDING` with `null` result and `null` failure.
+The manager never reads, copies, freezes or interprets the source, result or failure values you
+supply. Requesting a load immediately records `LOADING`; `complete()` and `fail()` are delivered
+explicitly and observed only by reading state snapshots.
+
+```javascript
+import {
+  ASSET_ERROR_CODES,
+  AssetManager,
+  AssetState,
+  Engine
+} from './src/index.js';
+
+const manager = new AssetManager();
+const engine = new Engine({ canvas });
+engine.attachAssets(manager);
+await engine.initialize();
+
+const sprite = manager.register('sprite', { locator: 'sprite-atlas' });
+manager.requestLoad(sprite); // observable as LOADING before completion arrives
+
+// Caller-supplied result; the manager stores the same reference without decoding it.
+const result = { texture: { width: 32 } };
+manager.complete(sprite, result);
+const state = manager.getState(sprite); // frozen metadata, opaque result reference
+console.log(state.state === AssetState.LOADED, state.result === result);
+
+try {
+  manager.requestLoad(sprite);
+} catch (error) {
+  if (error.code === ASSET_ERROR_CODES.ALREADY_LOADING) {
+    // no duplicate work or record was created
+  }
+}
+
+manager.release(sprite); // retires the identity and clears held result/failure
+engine.dispose(); // scenes → entities → transforms → cameras → assets → renderer → input
+```
+
+Manager states are `DETACHED`, `ACTIVE`, `SUSPENDED` and `DISPOSED`; only `DISPOSED` is terminal.
+Engine initialize maps to `attach()`, start/resume to `resume()`, pause/stop and hidden visibility
+to `suspend()`, and engine disposal calls `dispose()` once. Asset reads and operations remain
+available while suspended. A released target rejects `ASSET_RELEASED`; a target destroyed by
+manager disposal rejects `ASSET_DESTROYED`; already-returned snapshots remain unchanged.
+
+Rejections throw `AssetError` with stable codes from `ASSET_ERROR_CODES` and exact `phase` and
+`field` values. Diagnostics live at `manager.diagnostics` and `engine.assets.diagnostics`, never in
+`engine.info`; the frozen snapshot exposes `state`, `assetCount`, `assetIds`, `lastOperation` and
+`lastFailure` and remains readable after disposal.
+
+Validate the subsystem with:
+
+```sh
+docker compose run --rm engine-tests npm test
+docker compose run --rm engine-tests node --test tests/unit/assets.test.js
+docker compose run --rm engine-tests node --test tests/integration/asset-engine.test.js
+docker compose run --rm engine-tests node --test tests/integration/asset-soak.test.js
+```
+
 ## Documentation
 
 ### Engine core lifecycle
@@ -379,3 +446,10 @@ docker compose run --rm engine-tests node --test tests/integration/camera-soak.t
 - [Implementation plan](specs/006-camera-viewport/plan.md)
 - [Quickstart and validation guide](specs/006-camera-viewport/quickstart.md)
 - [Task list](specs/006-camera-viewport/tasks.md)
+
+### Asset Loading
+
+- [Feature specification](specs/007-asset-loading/spec.md)
+- [Implementation plan](specs/007-asset-loading/plan.md)
+- [Quickstart and validation guide](specs/007-asset-loading/quickstart.md)
+- [Task list](specs/007-asset-loading/tasks.md)
