@@ -25,3 +25,15 @@ export function captureObservations(manager) {
     }
   };
 }
+
+export function dynamicBodyOptions(overrides = {}) {
+  return { bodyType: 'DYNAMIC', mass: 1, restitution: 0, ...overrides };
+}
+
+export function staticBodyOptions(overrides = {}) {
+  return { bodyType: 'STATIC', mass: 1, restitution: 0, ...overrides };
+}
+
+export function kinematicBodyOptions(overrides = {}) {
+  return { bodyType: 'KINEMATIC', mass: 1, restitution: 0, ...overrides };
+}

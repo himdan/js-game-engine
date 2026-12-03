@@ -9,3 +9,15 @@ export const PhysicsManagerState = Object.freeze({
   SUSPENDED: 'SUSPENDED',
   DISPOSED: 'DISPOSED'
 });
+
+export const BodyType = Object.freeze({
+  STATIC: 'STATIC',
+  KINEMATIC: 'KINEMATIC',
+  DYNAMIC: 'DYNAMIC'
+});
+
+export const BODY_DEFAULTS = Object.freeze({
+  bodyType: BodyType.KINEMATIC,
+  mass: 1,
+  restitution: 0
+});

@@ -52,3 +52,22 @@ test('target resolution distinguishes malformed, unknown, foreign, released and 
   destroyed.dispose();
   assertPhysicsError(() => destroyed.getState(h2), PHYSICS_ERROR_CODES.COLLIDER_DESTROYED, 'target');
 });
+
+test('body validation rejects invalid bodyType/mass/restitution and setBody is atomic', () => {
+  const manager = new PhysicsManager();
+  const h = manager.register('a', makeOwner('a'), rectangle(), { bodyType: 'KINEMATIC', mass: 3, restitution: 0.2 });
+  const before = manager.getState(h);
+
+  assertPhysicsError(() => manager.register('b', makeOwner('b'), rectangle(), { bodyType: 'NOPE' }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'bodyType');
+  assertPhysicsError(() => manager.register('b', makeOwner('b'), rectangle(), { mass: 0 }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'mass');
+  assertPhysicsError(() => manager.register('b', makeOwner('b'), rectangle(), { mass: Number.NaN }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'mass');
+  assertPhysicsError(() => manager.register('b', makeOwner('b'), rectangle(), { restitution: -0.1 }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'restitution');
+  assertPhysicsError(() => manager.register('b', makeOwner('b'), rectangle(), { restitution: 1.1 }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'restitution');
+
+  assertPhysicsError(() => manager.setBody(h, { bodyType: 'BAD' }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'bodyType');
+  assertPhysicsError(() => manager.setBody(h, { mass: -1 }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'mass');
+  assertPhysicsError(() => manager.setBody(h, { restitution: 2 }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'restitution');
+  assertPhysicsError(() => manager.setBody(h, null), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'properties');
+  assertPhysicsError(() => manager.setBody(h, { unknown: 1 }), PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE, 'properties');
+  assert.deepEqual(manager.getState(h), before);
+});

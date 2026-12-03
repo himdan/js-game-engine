@@ -32,3 +32,29 @@ test('diagnostics remain readable after disposal', () => {
   assert.deepEqual([...d.colliderIds], []);
   assert.equal(manager.diagnostics, d);
 });
+
+test('setBody records operation and invalid setBody records rejection', () => {
+  const manager = new PhysicsManager();
+  const a = manager.register('a', makeOwner('a'), rectangle());
+  const before = manager.diagnostics;
+  manager.setBody(a, { mass: 2, restitution: 0.25, bodyType: 'DYNAMIC' });
+  const after = manager.diagnostics;
+  assert.notEqual(after, before);
+  assert.equal(after.lastOperation.operation, 'setBody');
+  assert.equal(after.lastOperation.colliderId, a.id);
+  assert.equal(after.lastOperation.outcome, 'success');
+
+  const seq = after.lastOperation.sequence;
+  assert.throws(() => manager.setBody(a, { mass: 0 }), (error) => {
+    assert.equal(error.code, 'INVALID_COLLIDER_VALUE');
+    return true;
+  });
+  const failed = manager.diagnostics;
+  assert.equal(failed.lastOperation.operation, 'setBody');
+  assert.equal(failed.lastOperation.outcome, 'rejected');
+  assert.equal(failed.lastOperation.code, 'INVALID_COLLIDER_VALUE');
+  assert.equal(failed.lastFailure.code, 'INVALID_COLLIDER_VALUE');
+  assert.equal(failed.lastFailure.field, 'mass');
+  assert.ok(failed.lastOperation.sequence > seq);
+  assert.equal(manager.getState(a).mass, 2);
+});

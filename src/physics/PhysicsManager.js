@@ -2,11 +2,12 @@ import { PHYSICS_ERROR_CODES, PhysicsError } from '../errors/PhysicsError.js';
 import { Collider } from './Collider.js';
 import { ColliderState, PhysicsManagerState } from './config.js';
 import { PhysicsDiagnostics } from './PhysicsDiagnostics.js';
-import { computeCurrentPairs, diffPairs } from './PhysicsMath.js';
+import { computeCurrentPairs, diffPairs, resolvePairResponse } from './PhysicsMath.js';
 import {
   candidateColliderId,
   colliderSnapshot,
   resolveTarget,
+  validateBodyProperties,
   validateEnabled,
   validateName,
   validateOptions,
@@ -90,6 +91,9 @@ export class PhysicsManager {
         y: normalizedOptions.y,
         velocityX: normalizedOptions.velocityX,
         velocityY: normalizedOptions.velocityY,
+        bodyType: normalizedOptions.bodyType,
+        mass: normalizedOptions.mass,
+        restitution: normalizedOptions.restitution,
         state: normalizedOptions.enabled ? ColliderState.ENABLED : ColliderState.DISABLED,
         released: false,
         handle: null
@@ -196,17 +200,84 @@ export class PhysicsManager {
     return this;
   }
 
+  setBody(target, properties) {
+    let colliderId = candidateColliderId(target);
+    try {
+      this._assertNotDisposed('setBody');
+      const record = resolveTarget(target, this, 'setBody');
+      colliderId = record.id;
+      const normalized = validateBodyProperties(properties, 'setBody');
+      if (normalized.bodyType !== undefined) record.bodyType = normalized.bodyType;
+      if (normalized.mass !== undefined) record.mass = normalized.mass;
+      if (normalized.restitution !== undefined) record.restitution = normalized.restitution;
+      this._invalidateObservation();
+    } catch (error) {
+      this._reject('setBody', error, { colliderId });
+    }
+    this._recordOperation('setBody', { colliderId });
+    return this;
+  }
+
   step(delta) {
+    let colliderId = null;
     try {
       this._assertNotDisposed('step');
       const validDelta = validateStep(delta, 'step');
       const beforePairs = this._currentEnabledPairs();
+      const originals = new Map();
+      const restoreOriginals = () => {
+        for (const [id, orig] of originals) {
+          const rec = this._registry.get(id);
+          if (rec) Object.assign(rec, orig);
+        }
+      };
+      const assertFiniteRecord = (record, field = 'response') => {
+        for (const key of ['x', 'y', 'velocityX', 'velocityY']) {
+          const value = record[key];
+          if (typeof value !== 'number' || !Number.isFinite(value)) {
+            restoreOriginals();
+            throw this._error('Collision response produced a non-finite value', {
+              code: PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE,
+              phase: 'step',
+              field,
+              details: { colliderId: record.id, property: key }
+            });
+          }
+        }
+      };
+
       for (const record of this._registry.values()) {
-        if (record.state === ColliderState.ENABLED) {
+        originals.set(record.id, { x: record.x, y: record.y, velocityX: record.velocityX, velocityY: record.velocityY });
+        if (record.state === ColliderState.ENABLED && record.bodyType !== 'STATIC') {
           record.x += record.velocityX * validDelta;
           record.y += record.velocityY * validDelta;
         }
+        assertFiniteRecord(record);
       }
+
+      const enabled = [...this._registry.values()].filter((r) => r.state === ColliderState.ENABLED && r.released === false);
+      enabled.sort((a, b) => a.id - b.id);
+      for (let i = 0; i < enabled.length; i += 1) {
+        for (let j = i + 1; j < enabled.length; j += 1) {
+          const a = enabled[i];
+          const b = enabled[j];
+          if (a.bodyType !== 'DYNAMIC' && b.bodyType !== 'DYNAMIC') continue;
+          if (!computeCurrentPairs([a, b]).length) continue;
+          const result = resolvePairResponse(a, b);
+          if (result.nonFinite) {
+            restoreOriginals();
+            throw this._error('Collision response produced a non-finite value', {
+              code: PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE,
+              phase: 'step',
+              field: 'response',
+              details: { firstId: a.id, secondId: b.id }
+            });
+          }
+          assertFiniteRecord(a);
+          assertFiniteRecord(b);
+        }
+      }
+
       this._stepCount += 1;
       const afterPairs = this._currentEnabledPairs();
       const diff = diffPairs(beforePairs, afterPairs);

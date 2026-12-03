@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  BodyType,
   Collider,
   ColliderState,
   PHYSICS_ERROR_CODES,
@@ -32,7 +33,7 @@ test('registers colliders with defaults, opaque owners and frozen snapshots', ()
   assert.deepEqual([...manager.colliderIds], [1]);
 
   const snapshot = manager.getState(handle);
-  assert.deepEqual(Object.keys(snapshot), ['id', 'name', 'owner', 'shape', 'x', 'y', 'velocityX', 'velocityY', 'enabled']);
+  assert.deepEqual(Object.keys(snapshot), ['id', 'name', 'owner', 'shape', 'x', 'y', 'velocityX', 'velocityY', 'enabled', 'bodyType', 'mass', 'restitution']);
   assert.equal(snapshot.id, 1);
   assert.equal(snapshot.name, 'hero');
   assert.equal(snapshot.owner, owner);
@@ -43,6 +44,9 @@ test('registers colliders with defaults, opaque owners and frozen snapshots', ()
   assert.equal(snapshot.velocityX, 0);
   assert.equal(snapshot.velocityY, 0);
   assert.equal(snapshot.enabled, true);
+  assert.equal(snapshot.bodyType, 'KINEMATIC');
+  assert.equal(snapshot.mass, 1);
+  assert.equal(snapshot.restitution, 0);
   assert.ok(Object.isFrozen(snapshot));
 
   owner.label = 'mutated';
@@ -181,4 +185,41 @@ test('release and dispose clear records, keep diagnostics readable and are safe'
   manager.dispose();
   assert.equal(manager.diagnostics.lastOperation.sequence, seq);
   assertPhysicsError(() => manager.register('b', makeOwner(), rectangle()), PHYSICS_ERROR_CODES.MANAGER_DISPOSED, 'state');
+});
+
+test('register and setBody expose validated body properties and defaults', () => {
+  const manager = new PhysicsManager();
+  const a = manager.register('a', makeOwner('a'), rectangle(), { bodyType: BodyType.DYNAMIC, mass: 2, restitution: 0.5 });
+  let s = manager.getState(a);
+  assert.equal(s.bodyType, 'DYNAMIC');
+  assert.equal(s.mass, 2);
+  assert.equal(s.restitution, 0.5);
+
+  manager.setBody(a, { restitution: 0.25 });
+  s = manager.getState(a);
+  assert.equal(s.bodyType, 'DYNAMIC');
+  assert.equal(s.mass, 2);
+  assert.equal(s.restitution, 0.25);
+
+  manager.setBody(a, { bodyType: BodyType.STATIC, mass: 10, restitution: 1 });
+  s = manager.getState(a);
+  assert.equal(s.bodyType, 'STATIC');
+  assert.equal(s.mass, 10);
+  assert.equal(s.restitution, 1);
+});
+
+test('collision observations remain compatible and frozen after response steps', () => {
+  const manager = new PhysicsManager();
+  manager.register('a', makeOwner('a'), rectangle(10, 10), { x: 0, y: 0, bodyType: BodyType.DYNAMIC, velocityX: 1 });
+  manager.register('b', makeOwner('b'), rectangle(10, 10), { x: 5, y: 0, bodyType: BodyType.STATIC });
+  manager.step(1);
+  const obs = manager.collisions();
+  assert.deepEqual(Object.keys(obs), ['step', 'currentPairs', 'enteredPairs', 'exitedPairs', 'currentCount', 'enteredCount', 'exitedCount']);
+  assert.ok(Object.isFrozen(obs));
+  assert.ok(Object.isFrozen(obs.currentPairs));
+  assert.ok(Object.isFrozen(obs.enteredPairs));
+  assert.ok(Object.isFrozen(obs.exitedPairs));
+  const snap = manager.getState(1);
+  assert.ok(Object.isFrozen(snap));
+  assert.deepEqual(Object.keys(snap), ['id', 'name', 'owner', 'shape', 'x', 'y', 'velocityX', 'velocityY', 'enabled', 'bodyType', 'mass', 'restitution']);
 });

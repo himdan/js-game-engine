@@ -34,7 +34,10 @@ test('physics soak: 1000 colliders, 1000 steps, 10000 reads, 100 lifecycle cycle
       x: i * 10,
       y: 0,
       velocityX: i % 2 === 0 ? 1 : -1,
-      velocityY: 0
+      velocityY: 0,
+      bodyType: i % 5 === 0 ? 'STATIC' : (i % 3 === 0 ? 'DYNAMIC' : 'KINEMATIC'),
+      mass: 1 + (i % 4),
+      restitution: (i % 10) / 10
     }));
   }
   for (let i = 0; i < STEPS; i += 1) {

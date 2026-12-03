@@ -1,6 +1,6 @@
 import { PHYSICS_ERROR_CODES, PhysicsError } from '../errors/PhysicsError.js';
 import { Collider, ownerOfCollider } from './Collider.js';
-import { ColliderState } from './config.js';
+import { BODY_DEFAULTS, BodyType, ColliderState } from './config.js';
 
 function isPlainObject(value) {
   if (value === null || typeof value !== 'object') {
@@ -121,9 +121,82 @@ function validateFiniteNumber(value, field, phase) {
   return value;
 }
 
+function validateBodyType(bodyType, phase) {
+  if (typeof bodyType !== 'string' || !Object.prototype.hasOwnProperty.call(BodyType, bodyType)) {
+    throw error(
+      PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE,
+      'Body type must be one of BodyType.STATIC, BodyType.KINEMATIC, or BodyType.DYNAMIC.',
+      phase,
+      'bodyType',
+      { receivedKind: valueKind(bodyType), allowed: Object.values(BodyType) }
+    );
+  }
+  return BodyType[bodyType];
+}
+
+function validateMass(mass, phase) {
+  const value = validateFiniteNumber(mass, 'mass', phase);
+  if (value <= 0) {
+    throw error(
+      PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE,
+      'Mass must be a finite number greater than 0.',
+      phase,
+      'mass',
+      { received: mass }
+    );
+  }
+  return value;
+}
+
+function validateRestitution(restitution, phase) {
+  const value = validateFiniteNumber(restitution, 'restitution', phase);
+  if (value < 0 || value > 1) {
+    throw error(
+      PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE,
+      'Restitution must be a finite number between 0 and 1 inclusive.',
+      phase,
+      'restitution',
+      { received: restitution }
+    );
+  }
+  return value;
+}
+
+export function validateBodyProperties(properties, phase = 'setBody') {
+  if (!isPlainObject(properties)) {
+    throw error(
+      PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE,
+      'Body properties must be a plain object.',
+      phase,
+      'properties',
+      { receivedKind: valueKind(properties) }
+    );
+  }
+  const allowed = new Set(['bodyType', 'mass', 'restitution']);
+  for (const key of Object.keys(properties)) {
+    if (!allowed.has(key)) {
+      throw error(
+        PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE,
+        `Unknown body property "${key}".`,
+        phase,
+        'properties',
+        { key }
+      );
+    }
+  }
+  const out = {};
+  if (properties.bodyType !== undefined) out.bodyType = validateBodyType(properties.bodyType, phase);
+  if (properties.mass !== undefined) out.mass = validateMass(properties.mass, phase);
+  if (properties.restitution !== undefined) out.restitution = validateRestitution(properties.restitution, phase);
+  return out;
+}
+
 export function validateOptions(options = {}, phase = 'register') {
   if (options === undefined) {
-    return { x: 0, y: 0, velocityX: 0, velocityY: 0, enabled: true };
+    return {
+      x: 0, y: 0, velocityX: 0, velocityY: 0, enabled: true,
+      bodyType: BODY_DEFAULTS.bodyType, mass: BODY_DEFAULTS.mass, restitution: BODY_DEFAULTS.restitution
+    };
   }
   if (!isPlainObject(options)) {
     throw error(
@@ -133,6 +206,18 @@ export function validateOptions(options = {}, phase = 'register') {
       'options',
       { valueKind: valueKind(options) }
     );
+  }
+  const allowed = new Set(['x', 'y', 'velocityX', 'velocityY', 'enabled', 'bodyType', 'mass', 'restitution']);
+  for (const key of Object.keys(options)) {
+    if (!allowed.has(key)) {
+      throw error(
+        PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE,
+        `Unknown collider option "${key}".`,
+        phase,
+        'options',
+        { key }
+      );
+    }
   }
   const x = validateFiniteNumber(options.x ?? 0, 'x', phase);
   const y = validateFiniteNumber(options.y ?? 0, 'y', phase);
@@ -148,7 +233,12 @@ export function validateOptions(options = {}, phase = 'register') {
       { valueKind: valueKind(enabled) }
     );
   }
-  return { x, y, velocityX, velocityY, enabled };
+  return {
+    x, y, velocityX, velocityY, enabled,
+    bodyType: options.bodyType !== undefined ? validateBodyType(options.bodyType, phase) : BODY_DEFAULTS.bodyType,
+    mass: options.mass !== undefined ? validateMass(options.mass, phase) : BODY_DEFAULTS.mass,
+    restitution: options.restitution !== undefined ? validateRestitution(options.restitution, phase) : BODY_DEFAULTS.restitution
+  };
 }
 
 export function validateStep(delta, phase = 'step') {
@@ -251,6 +341,9 @@ export function colliderSnapshot(record) {
     y: record.y,
     velocityX: record.velocityX,
     velocityY: record.velocityY,
-    enabled: record.state === ColliderState.ENABLED
+    enabled: record.state === ColliderState.ENABLED,
+    bodyType: record.bodyType,
+    mass: record.mass,
+    restitution: record.restitution
   });
 }

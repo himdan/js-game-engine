@@ -411,11 +411,13 @@ docker compose run --rm engine-tests node --test tests/integration/asset-soak.te
 
 Physics is an optional, dependency-free 2D subsystem owned by one `PhysicsManager`. Register opaque
 colliders with a trimmed unique name, opaque owner reference, and an axis-aligned rectangle or
-circle shape. Motion advances only through explicit `step(delta)` calls; there is no wall-clock,
-frame, DOM, renderer, input, asset or network coupling.
+circle shape. Colliders carry response metadata: `bodyType` (`STATIC`, `KINEMATIC`, `DYNAMIC`),
+`mass` (> 0), and `restitution` (0..1). Defaults are `KINEMATIC`, `1`, `0`, preserving 008 motion
+for existing registrations. Motion and response advance only through explicit `step(delta)` calls.
 
 ```javascript
 import {
+  BodyType,
   Engine,
   PHYSICS_ERROR_CODES,
   PhysicsManager
@@ -426,36 +428,40 @@ const engine = new Engine({ canvas });
 engine.attachPhysics(physics);
 await engine.initialize();
 
-const a = physics.register('a', ownerA, { type: 'rectangle', width: 20, height: 20 }, { x: 0, y: 0, velocityX: 10 });
-const b = physics.register('b', ownerB, { type: 'circle', radius: 10 }, { x: 15, y: 0 });
-physics.step(0.016);
+const ball = physics.register('ball', ownerA, { type: 'circle', radius: 10 }, {
+  x: 0, y: 0, velocityX: 120, bodyType: BodyType.DYNAMIC, mass: 1, restitution: 0.5
+});
+const wall = physics.register('wall', ownerB, { type: 'rectangle', width: 20, height: 100 }, {
+  x: 40, y: 0, bodyType: BodyType.STATIC
+});
 
-const observation = physics.collisions(); // frozen current/entered/exited pairs
-console.log(observation.currentPairs);
+physics.step(0.016); // deterministic impulse/positional response
+physics.setBody(ball, { restitution: 0 }); // atomic body update
+console.log(physics.getState(ball).bodyType, physics.collisions().currentPairs);
 
 try {
-  physics.step(0);
+  physics.setBody(ball, { mass: 0 });
 } catch (error) {
-  if (error.code === PHYSICS_ERROR_CODES.INVALID_STEP) {
-    // no collider changed; rejection is recorded in diagnostics
+  if (error.code === PHYSICS_ERROR_CODES.INVALID_COLLIDER_VALUE) {
+    // atomic rejection; collider unchanged
   }
 }
 
-physics.release(a);
+physics.release(ball);
 engine.dispose(); // scenes → entities → transforms → cameras → assets → physics → renderer → input
 ```
 
-Manager states are `DETACHED`, `ACTIVE`, `SUSPENDED` and `DISPOSED`; `DISPOSED` is terminal and
-repeated disposal is idempotent. Collider snapshots and collision observations are frozen manager-owned
-views; only the `owner` reference remains opaque caller data. Overlap requires strict positive
-intersection; edge/tangent contact does not overlap. Diagnostics live at `physics.diagnostics` and
+Response rules: only `DYNAMIC` bodies receive impulse/positional correction; `STATIC`/`KINEMATIC`
+never change from response; pair restitution uses `min(a,b)`; disabled/released colliders do not
+participate; non-finite response outputs are never committed. Collision observations keep 008 field
+order and are observational. Diagnostics remain frozen/bounded at `physics.diagnostics` and
 `engine.physics.diagnostics`, never in `engine.info`.
 
 Validate the subsystem with:
 
 ```sh
 docker compose run --rm engine-tests npm test
-docker compose run --rm engine-tests node --test tests/unit/physics.test.js
+docker compose run --rm engine-tests node --test tests/unit/physics-response.test.js
 docker compose run --rm engine-tests node --test tests/integration/physics-engine.test.js
 docker compose run --rm engine-tests node --test tests/integration/physics-soak.test.js
 ```
@@ -517,3 +523,10 @@ docker compose run --rm engine-tests node --test tests/integration/physics-soak.
 - [Implementation plan](specs/008-physics-collision/plan.md)
 - [Quickstart and validation guide](specs/008-physics-collision/quickstart.md)
 - [Task list](specs/008-physics-collision/tasks.md)
+
+### Physics Response
+
+- [Feature specification](specs/009-physics-response/spec.md)
+- [Implementation plan](specs/009-physics-response/plan.md)
+- [Quickstart and validation guide](specs/009-physics-response/quickstart.md)
+- [Task list](specs/009-physics-response/tasks.md)

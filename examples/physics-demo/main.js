@@ -8,6 +8,7 @@ const diagnosticsView = document.querySelector('#diagnostics');
 const eventsView = document.querySelector('#events');
 const buttons = {
   step: document.querySelector('#step'),
+  body: document.querySelector('#body'),
   release: document.querySelector('#release'),
   invalid: document.querySelector('#invalid'),
   pause: document.querySelector('#pause'),
@@ -21,8 +22,8 @@ engine.attachPhysics(physics);
 
 const ownerA = { kind: 'wall' };
 const ownerB = { kind: 'mover' };
-const wall = physics.register('wall', ownerA, { type: 'rectangle', width: 80, height: 80 }, { x: 320, y: 120 });
-const mover = physics.register('mover', ownerB, { type: 'circle', radius: 20 }, { x: 80, y: 120, velocityX: 120, velocityY: 0 });
+const wall = physics.register('wall', ownerA, { type: 'rectangle', width: 80, height: 80 }, { x: 320, y: 120, bodyType: 'STATIC', mass: 10, restitution: 0.2 });
+const mover = physics.register('mover', ownerB, { type: 'circle', radius: 20 }, { x: 80, y: 120, velocityX: 160, velocityY: 0, bodyType: 'DYNAMIC', mass: 1, restitution: 0.8 });
 const events = [];
 
 function log(msg) {
@@ -75,6 +76,15 @@ function render() {
 }
 
 buttons.step.addEventListener('click', () => { physics.step(0.016); log('step(0.016)'); render(); });
+buttons.body.addEventListener('click', () => {
+  try {
+    const s = physics.getState(mover);
+    const next = s.bodyType === 'DYNAMIC' ? 'KINEMATIC' : 'DYNAMIC';
+    physics.setBody(mover, { bodyType: next });
+    log(`mover bodyType=${next}`);
+  } catch (e) { log(`setBody failed: ${e.code}`); }
+  render();
+});
 buttons.release.addEventListener('click', () => {
   try { physics.release(mover); log('released mover'); } catch (e) { log(`release failed: ${e.code}`); }
   render();
