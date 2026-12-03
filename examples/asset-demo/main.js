@@ -91,17 +91,44 @@ function stateLine(entry) {
   return `${entry.name} (#${state.id}): ${state.state} result=${result} failure=${failure}`;
 }
 
+const STATE_COLORS = {
+  [AssetState.PENDING]: '#9ca3af',
+  [AssetState.LOADING]: '#f59e0b',
+  [AssetState.LOADED]: '#34d399',
+  [AssetState.FAILED]: '#f87171'
+};
+
 function draw() {
-  context.fillStyle = '#1c2230';
+  context.fillStyle = '#0b1220';
   context.fillRect(0, 0, canvas.width, canvas.height);
+
   context.fillStyle = '#9bd1ff';
   context.font = '16px system-ui, sans-serif';
   context.fillText(
-    `engine=${engine.state} assets=${manager.state} ` +
-      `live=${manager.assetIds.length}`,
+    `engine=${engine.state} assets=${manager.state} live=${manager.assetIds.length}`,
     16,
     28
   );
+
+  assets.forEach((entry, index) => {
+    const state = liveState(entry);
+    const x = 40 + index * 200;
+    const y = 60;
+    const color = state ? STATE_COLORS[state.state] : '#6b7280';
+    const label = state ? state.state : 'RETIRED';
+
+    context.fillStyle = color + '33';
+    context.strokeStyle = color;
+    context.lineWidth = 2;
+    context.fillRect(x, y, 160, 80);
+    context.strokeRect(x, y, 160, 80);
+
+    context.fillStyle = '#e6e9f0';
+    context.font = '14px system-ui, sans-serif';
+    context.fillText(entry.name, x + 12, y + 28);
+    context.fillStyle = color;
+    context.fillText(label, x + 12, y + 52);
+  });
 }
 
 function refresh() {
