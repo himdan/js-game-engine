@@ -38,8 +38,9 @@ Scene Management demo is at <http://localhost:8080/examples/scene-demo/>, the
 Entity/Component demo is at <http://localhost:8080/examples/entity-demo/>, and the
 Transform Management demo is at <http://localhost:8080/examples/transform-demo/>. The
 Camera and Viewport demo is at <http://localhost:8080/examples/camera-demo/>, the
-Asset Loading demo is at <http://localhost:8080/examples/asset-demo/>, and the
-Physics and Collision demo is at <http://localhost:8080/examples/physics-demo/>.
+Asset Loading demo is at <http://localhost:8080/examples/asset-demo/>, the
+Physics and Collision demo is at <http://localhost:8080/examples/physics-demo/>, and the
+Rendering demo is at <http://localhost:8080/examples/render-demo/>.
 
 Run the soak tests with:
 
@@ -50,6 +51,7 @@ docker compose run --rm engine-tests node --test tests/integration/scene-soak.te
 docker compose run --rm engine-tests node --test tests/integration/camera-soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/asset-soak.test.js
 docker compose run --rm engine-tests node --test tests/integration/physics-soak.test.js
+docker compose run --rm engine-tests node --test tests/integration/render-soak.test.js
 ```
 
 ## Public API
@@ -466,6 +468,63 @@ docker compose run --rm engine-tests node --test tests/integration/physics-engin
 docker compose run --rm engine-tests node --test tests/integration/physics-soak.test.js
 ```
 
+## Rendering
+
+Rendering is optional and additive. Attach one `RenderManager` before `initialize()`, then register
+frozen, manager-owned renderables. Each frame draws eligible renderables with a deterministic
+`layer`/`zIndex`/registration order between scene `onRender` and the engine render hook. Renderables
+use `WORLD` camera projection or fixed `SCREEN` coordinates; valid but unavailable `IMAGE` sources
+are skipped at draw time. `engine.info` remains unchanged.
+
+```javascript
+import {
+  Engine,
+  RenderManager,
+  RenderableType,
+  RenderSpace
+} from './src/index.js';
+
+const render = new RenderManager();
+const engine = new Engine({ canvas });
+engine.attachRender(render);
+await engine.initialize();
+
+const box = render.register({
+  name: 'box',
+  owner: { kind: 'demo' },
+  type: RenderableType.RECTANGLE,
+  space: RenderSpace.WORLD,
+  x: 10,
+  y: 20,
+  width: 60,
+  height: 40,
+  fill: '#60a5fa',
+  stroke: '#bfdbfe',
+  lineWidth: 2,
+  layer: 0,
+  zIndex: 1
+});
+render.update(box, { x: 40 }); // new frozen snapshot; invalid patches reject atomically
+console.log(render.getState(box), render.diagnostics);
+engine.resize(640, 360); // finite positive dimensions only
+engine.start();
+```
+
+Render diagnostics stay at `render.diagnostics` and `engine.render.diagnostics`, never in
+`engine.info`. The frozen snapshot exposes `state`, `renderableCount`, `renderableIds`,
+`drawnLastFrame`, `skippedLastFrame`, `lastOperation` and `lastFailure`. Reading diagnostics never
+changes state, operation history, or frame counters, and remains valid after disposal. Failures use
+`RenderError` with stable codes from `RENDER_ERROR_CODES`. The public surface is defined in
+[`contracts/rendering-api.md`](specs/010-rendering/contracts/rendering-api.md).
+
+Validate the subsystem with:
+
+```sh
+docker compose run --rm engine-tests npm test
+docker compose run --rm engine-tests node --test tests/unit/render.test.js tests/unit/render-validation.test.js tests/unit/render-math.test.js tests/unit/render-errors.test.js tests/unit/diagnostics-render.test.js
+docker compose run --rm engine-tests node --test tests/integration/render-engine.test.js tests/integration/render-camera.test.js tests/integration/render-soak.test.js
+```
+
 ## Documentation
 
 ### Engine core lifecycle
@@ -530,3 +589,10 @@ docker compose run --rm engine-tests node --test tests/integration/physics-soak.
 - [Implementation plan](specs/009-physics-response/plan.md)
 - [Quickstart and validation guide](specs/009-physics-response/quickstart.md)
 - [Task list](specs/009-physics-response/tasks.md)
+
+### Rendering
+
+- [Feature specification](specs/010-rendering/spec.md)
+- [Implementation plan](specs/010-rendering/plan.md)
+- [Quickstart and validation guide](specs/010-rendering/quickstart.md)
+- [Task list](specs/010-rendering/tasks.md)

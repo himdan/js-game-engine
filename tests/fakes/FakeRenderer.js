@@ -6,6 +6,7 @@ export class FakeRenderer {
     this.beginFrameCalls = [];
     this.endFrameCalls = 0;
     this.disposeCalls = 0;
+    this.drawCalls = [];
   }
 
   async initialize(surface, config) {
@@ -18,6 +19,22 @@ export class FakeRenderer {
 
   beginFrame(backgroundColor) {
     this.beginFrameCalls.push(backgroundColor);
+  }
+
+  drawRectangle(command) {
+    this.drawCalls.push({ type: 'rectangle', command });
+  }
+
+  drawCircle(command) {
+    this.drawCalls.push({ type: 'circle', command });
+  }
+
+  drawImage(command) {
+    this.drawCalls.push({ type: 'image', command });
+  }
+
+  drawText(command) {
+    this.drawCalls.push({ type: 'text', command });
   }
 
   endFrame() {

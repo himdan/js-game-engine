@@ -9,6 +9,7 @@ export class GameLoop {
     this._onError = onError;
     this._input = null;
     this._scenes = null;
+    this._renderManager = null;
     this._update = null;
     this._render = null;
     this._handle = null;
@@ -28,6 +29,10 @@ export class GameLoop {
 
   setScenes(manager) {
     this._scenes = manager ?? null;
+  }
+
+  setRenderManager(manager) {
+    this._renderManager = manager ?? null;
   }
 
   start() {
@@ -73,6 +78,7 @@ export class GameLoop {
       phase = 'render';
       this._renderer.beginFrame(this._backgroundColor);
       this._scenes?.render();
+      this._renderManager?.renderFrame(this._renderer);
       this._render?.(record);
       this._renderer.endFrame();
       this._schedule();

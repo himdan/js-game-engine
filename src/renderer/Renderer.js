@@ -15,6 +15,14 @@ export class Renderer {
 
   beginFrame(_backgroundColor) {}
 
+  drawRectangle(_command) {}
+
+  drawCircle(_command) {}
+
+  drawImage(_command) {}
+
+  drawText(_command) {}
+
   endFrame() {}
 
   dispose() {}

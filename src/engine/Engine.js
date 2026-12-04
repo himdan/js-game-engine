@@ -1,6 +1,8 @@
 import { AssetManagerState } from '../asset/config.js';
 import { CameraManagerState } from '../camera/config.js';
 import { PhysicsManagerState } from '../physics/config.js';
+import { RenderManagerState } from '../render/config.js';
+import { RENDER_ERROR_CODES, RenderError } from '../errors/RenderError.js';
 import { normalizeConfig } from '../config/EngineConfig.js';
 import { EngineError, ERROR_CODES } from '../errors/EngineError.js';
 import { RuntimeDiagnostics } from '../diagnostics/RuntimeDiagnostics.js';
@@ -40,6 +42,9 @@ export class Engine {
     this._cameras = null;
     this._assets = null;
     this._physics = null;
+    this._render = null;
+    this._updateHook = null;
+    this._renderHook = null;
 
     this._document = dependencies.document ?? globalThis.document;
     this._clock = dependencies.clock ?? new Clock();
@@ -90,7 +95,7 @@ export class Engine {
         : this.config.canvas;
 
     await this._renderer.initialize(surface, this.config);
-    this._renderer.resize(this.config.width, this.config.height);
+    this.resize(this.config.width, this.config.height);
     this._visibility.attach();
     if (this._entities !== null && this._entities.state === EntityManagerState.DETACHED) {
       this._entities.attach();
@@ -110,8 +115,12 @@ export class Engine {
     if (this._physics !== null && this._physics.state === PhysicsManagerState.DETACHED) {
       this._physics.attach();
     }
+    if (this._render !== null && this._render.state === RenderManagerState.DETACHED) {
+      this._render.attach();
+    }
     this._wireTransformObserver();
     this._wireCameraObserver();
+    this._wireRenderManagers();
     this._scenes?.attach();
     this._input?.attach();
     this._state = LifecycleState.INITIALIZED;
@@ -177,6 +186,9 @@ export class Engine {
     if (this._physics?.state === PhysicsManagerState.ACTIVE) {
       this._physics.suspend();
     }
+    if (this._render?.state === RenderManagerState.ACTIVE) {
+      this._render.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
@@ -208,6 +220,9 @@ export class Engine {
     if (this._physics?.state === PhysicsManagerState.SUSPENDED) {
       this._physics.resume();
     }
+    if (this._render?.state === RenderManagerState.SUSPENDED) {
+      this._render.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -236,6 +251,9 @@ export class Engine {
     }
     if (this._physics?.state === PhysicsManagerState.ACTIVE) {
       this._physics.suspend();
+    }
+    if (this._render?.state === RenderManagerState.ACTIVE) {
+      this._render.suspend();
     }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
@@ -268,6 +286,9 @@ export class Engine {
     }
     if (this._assets !== null && this._assets.state !== AssetManagerState.DISPOSED) {
       this._assets.dispose();
+    }
+    if (this._render !== null && this._render.state !== RenderManagerState.DISPOSED) {
+      this._render.dispose();
     }
     if (this._physics !== null && this._physics.state !== PhysicsManagerState.DISPOSED) {
       this._physics.dispose();
@@ -377,6 +398,41 @@ export class Engine {
     return this;
   }
 
+  attachRender(manager) {
+    this._assertNotDisposed('attachRender');
+    if (this._state !== LifecycleState.CREATED || this._render !== null) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Render can only be attached once while the engine is CREATED',
+        { phase: this._state }
+      );
+    }
+    this._render = manager;
+    this._loop.setRenderManager(manager);
+    this._wireRenderManagers();
+    return this;
+  }
+
+  resize(width, height) {
+    this._assertNotDisposed('resize');
+    if (!Number.isFinite(width) || width <= 0) {
+      throw new RenderError(
+        RENDER_ERROR_CODES.INVALID_RESIZE_VALUE,
+        'width must be a finite number greater than zero',
+        { phase: 'resize', field: 'width', details: { width } }
+      );
+    }
+    if (!Number.isFinite(height) || height <= 0) {
+      throw new RenderError(
+        RENDER_ERROR_CODES.INVALID_RESIZE_VALUE,
+        'height must be a finite number greater than zero',
+        { phase: 'resize', field: 'height', details: { height } }
+      );
+    }
+    this._renderer.resize(width, height);
+    this.config = Object.freeze({ ...this.config, width, height });
+  }
+
   setUpdateHook(hook) {
     this._assertNotDisposed('setUpdateHook');
     this._loop.setHooks(hook, this._renderHook);
@@ -421,6 +477,10 @@ export class Engine {
     return this._physics;
   }
 
+  get render() {
+    return this._render;
+  }
+
   get info() {
     return this._diagnostics.snapshot(this._state);
   }
@@ -444,6 +504,17 @@ export class Engine {
     if (this._entities !== null && this._cameras !== null) {
       this._entities.attachCameraObserver(this._cameras);
       this._cameras._entityObserver = this._entities;
+    }
+  }
+
+  _wireRenderManagers() {
+    if (this._render !== null) {
+      if (typeof this._render.setCameraManager === 'function') {
+        this._render.setCameraManager(this._cameras);
+      }
+      if (typeof this._render.setAssetManager === 'function') {
+        this._render.setAssetManager(this._assets);
+      }
     }
   }
 
