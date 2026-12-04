@@ -510,6 +510,9 @@ engine.resize(640, 360); // finite positive dimensions only
 engine.start();
 ```
 
+Returned snapshots are manager-owned opaque handles and can be passed back to `getState`, `update`,
+and `release`; positive integer ids and live names remain valid targets.
+
 Render diagnostics stay at `render.diagnostics` and `engine.render.diagnostics`, never in
 `engine.info`. The frozen snapshot exposes `state`, `renderableCount`, `renderableIds`,
 `drawnLastFrame`, `skippedLastFrame`, `lastOperation` and `lastFailure`. Reading diagnostics never

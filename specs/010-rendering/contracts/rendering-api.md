@@ -36,8 +36,8 @@
 
 ### Targets and return shapes
 
-- A target is a positive integer id or a trimmed non-empty live name.
-- `register`, `getState`, and `update` return frozen snapshots; earlier snapshots never change.
+- A target is a manager-owned `RenderableSnapshot` handle returned by `register`/`getState`/`update`, a positive integer id, or a trimmed non-empty live name.
+- `register`, `getState`, and `update` return frozen snapshots; each snapshot also acts as an opaque handle bound to its owning manager. Earlier snapshots never change.
 - `release` returns `null` and makes the target invalid for later operations.
 - Snapshot fields and order are defined in [data-model.md](../data-model.md#renderablesnapshot-frozen).
 

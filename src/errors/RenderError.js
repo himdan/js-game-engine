@@ -21,15 +21,13 @@ function freezeDetails(value) {
     return value === undefined ? null : value;
   }
   if (Array.isArray(value)) {
-    for (let index = 0; index < value.length; index += 1) {
-      value[index] = freezeDetails(value[index]);
-    }
-    return Object.freeze(value);
+    return Object.freeze(value.map(freezeDetails));
   }
+  const copy = {};
   for (const [key, nested] of Object.entries(value)) {
-    value[key] = freezeDetails(nested);
+    copy[key] = freezeDetails(nested);
   }
-  return Object.freeze(value);
+  return Object.freeze(copy);
 }
 
 export class RenderError extends EngineError {

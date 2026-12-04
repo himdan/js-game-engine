@@ -31,6 +31,26 @@ test('patch and source errors expose stable code/field/phase', () => {
   expectError(() => manager.register({ owner: makeRenderOwner(), type: 'TEXT', x: 0, y: 0, text: 123 }), RENDER_ERROR_CODES.INVALID_RENDERABLE_VALUE, 'text', 'register');
 });
 
+test('foreign and frozen object targets report stable errors without mutating the target', () => {
+  const manager = new RenderManager();
+  manager.attach();
+  const other = new RenderManager();
+  other.attach();
+  const foreign = other.register({ name: 'foreign', owner: makeRenderOwner(), type: 'CIRCLE', x: 0, y: 0, radius: 1 });
+  const frozen = Object.freeze({ id: 99, label: 'frozen' });
+
+  assert.throws(
+    () => manager.getState(foreign),
+    (error) => error.name === 'RenderError' && error.code === RENDER_ERROR_CODES.FOREIGN_RENDERABLE && error.details.id === foreign.id && Object.isFrozen(error.details)
+  );
+  assert.throws(
+    () => manager.getState(frozen),
+    (error) => error.name === 'RenderError' && error.code === RENDER_ERROR_CODES.INVALID_TARGET && error.details.valueKind === 'object' && Object.isFrozen(error.details)
+  );
+  assert.equal(Object.isFrozen(frozen), true);
+  assert.equal(frozen.id, 99);
+});
+
 test('release and disposal report stable codes', () => {
   const manager = new RenderManager();
   manager.attach();

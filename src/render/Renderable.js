@@ -1,6 +1,8 @@
 import { RenderableType } from './config.js';
 
-export function snapshotRenderable(record) {
+export const RENDERABLE_HANDLE = Symbol('Renderable.handle');
+
+export function snapshotRenderable(record, manager = null) {
   const base = {
     id: record.id,
     name: record.name,
@@ -36,6 +38,15 @@ export function snapshotRenderable(record) {
     base.align = record.align;
     base.baseline = record.baseline;
     base.maxWidth = record.maxWidth;
+  }
+
+  if (manager !== null) {
+    Object.defineProperty(base, RENDERABLE_HANDLE, {
+      value: Object.freeze({ manager, id: record.id }),
+      enumerable: false,
+      configurable: false,
+      writable: false
+    });
   }
 
   // freeze metadata shape; owner/source refs remain as-is

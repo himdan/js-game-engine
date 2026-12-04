@@ -59,6 +59,24 @@ test('RenderManager register/getState/update/release produce frozen snapshots an
   assert.equal(next.id, 2);
 });
 
+test('a returned snapshot works as a manager-owned opaque target handle', () => {
+  const manager = new RenderManager();
+  manager.attach();
+  const handle = manager.register({ name: 'box', owner: makeRenderOwner('o1'), type: 'RECTANGLE', x: 1, y: 2, width: 3, height: 4 });
+
+  const got = manager.getState(handle);
+  assert.equal(got.id, handle.id);
+  assert.equal(got.name, 'box');
+
+  const updated = manager.update(handle, { x: 10 });
+  assert.equal(updated.x, 10);
+  assert.equal(manager.getState(handle).x, 10);
+  assert.equal(handle.x, 1);
+
+  assert.equal(manager.release(handle), null);
+  assert.throws(() => manager.getState(handle), (e) => e.code === 'RENDERABLE_RELEASED');
+});
+
 test('RenderManager renderFrame draws primitives in deterministic order', () => {
   const renderer = new FakeRenderer();
   const manager = new RenderManager();

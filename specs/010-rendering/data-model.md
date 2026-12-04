@@ -90,7 +90,7 @@ Type-specific fields in documented order:
 - `IMAGE`: `width`, `height`, `source`
 - `TEXT`: `text`, `font`, `color`, `align`, `baseline`, `maxWidth`
 
-Manager-owned metadata is deeply frozen. `owner` and `source` references are stored as-is and are not deep-cloned. Earlier snapshots never change when a later update succeeds.
+Manager-owned metadata is deeply frozen. `owner` and `source` references are stored as-is and are not deep-cloned. Earlier snapshots never change when a later update succeeds. A snapshot returned by `register`, `getState`, or `update` also carries non-enumerable manager-bound handle metadata, so it can be passed back as the target of `getState`, `update`, and `release`; handles from other managers reject with `FOREIGN_RENDERABLE`.
 
 ### RenderFramePlan (internal)
 

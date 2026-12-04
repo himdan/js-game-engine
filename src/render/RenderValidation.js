@@ -1,4 +1,5 @@
 import { RENDER_ERROR_CODES, RenderError } from '../errors/RenderError.js';
+import { RENDERABLE_HANDLE } from './Renderable.js';
 import {
   RenderSpace,
   RenderableType,
@@ -270,7 +271,14 @@ export function validateResizeDimension(value, field, phase = 'resize') {
   return value;
 }
 
+export function renderableHandleToken(target) {
+  if (target === null || typeof target !== 'object') return null;
+  return target[RENDERABLE_HANDLE] ?? null;
+}
+
 export function candidateRenderableId(target) {
   if (Number.isInteger(target) && target > 0) return target;
+  const token = renderableHandleToken(target);
+  if (token !== null && Number.isInteger(token.id) && token.id > 0) return token.id;
   return null;
 }

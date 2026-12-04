@@ -5,6 +5,7 @@ import { snapshotRenderable } from './Renderable.js';
 import {
   candidateRenderableId,
   renderError,
+  renderableHandleToken,
   validateDefinition,
   validatePatch
 } from './RenderValidation.js';
@@ -142,7 +143,7 @@ export class RenderManager {
       };
       this._registry.set(targetId, record);
       if (record.name !== null) this._nameIndex.set(record.name, targetId);
-      snapshot = snapshotRenderable(record);
+      snapshot = snapshotRenderable(record, this);
     } catch (error) {
       this._reject('register', error, { targetId });
     }
@@ -155,7 +156,7 @@ export class RenderManager {
     try {
       const record = this._resolveTarget(target, 'getState');
       targetId = record.id;
-      return snapshotRenderable(record);
+      return snapshotRenderable(record, this);
     } catch (error) {
       this._reject('getState', error, { targetId });
     }
@@ -180,7 +181,7 @@ export class RenderManager {
       for (const [key, value] of Object.entries(normalizedPatch)) {
         record[key] = value;
       }
-      snapshot = snapshotRenderable(record);
+      snapshot = snapshotRenderable(record, this);
     } catch (error) {
       this._reject('update', error, { targetId });
     }
@@ -294,6 +295,19 @@ export class RenderManager {
   }
 
   _resolveTarget(target, phase) {
+    const token = renderableHandleToken(target);
+    if (token !== null) {
+      if (token.manager !== this) {
+        throw renderError(
+          RENDER_ERROR_CODES.FOREIGN_RENDERABLE,
+          `Renderable ${token.id} belongs to another manager`,
+          phase,
+          'target',
+          { id: token.id, valueKind: 'object' }
+        );
+      }
+      return this._resolveTarget(token.id, phase);
+    }
     if (Number.isInteger(target) && target > 0) {
       const record = this._registry.get(target);
       if (record) return record;
@@ -310,7 +324,7 @@ export class RenderManager {
       // released name is available for reuse, but retired-by-name target not tracked separately except by id; treat as unknown
       throw renderError(RENDER_ERROR_CODES.UNKNOWN_RENDERABLE, `Unknown renderable '${name}'`, phase, 'target', { target: name });
     }
-    throw renderError(RENDER_ERROR_CODES.INVALID_TARGET, 'Target must be a positive integer id or live name', phase, 'target', { target, valueKind: typeof target });
+    throw renderError(RENDER_ERROR_CODES.INVALID_TARGET, 'Target must be a manager-owned handle, positive integer id, or live name', phase, 'target', { valueKind: typeof target });
   }
 
   _invalidTransition(operation, expected) {
