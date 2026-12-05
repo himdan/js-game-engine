@@ -1,7 +1,7 @@
 # ADR-0010: Rendering Architecture
 
-**Status**: Accepted  
-**Date**: 2026-12-01  
+**Status**: Accepted
+**Date**: 2026-12-01
 **Feature**: `specs/010-rendering`
 
 ## Context
