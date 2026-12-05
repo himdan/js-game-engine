@@ -1,6 +1,6 @@
 # Tasks: Physics Response
 
-**Input**: Design documents from `/specs/009-physics-response/`  
+**Input**: Design documents from `/specs/009-physics-response/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
 
 **Tests**: Required by spec/constitution - tests first, confirm fail, then implement.

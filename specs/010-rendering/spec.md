@@ -1,8 +1,8 @@
 # Feature Specification: Rendering
 
-**Feature Branch**: `010-rendering`  
-**Created**: 2026-12-01  
-**Status**: Draft  
+**Feature Branch**: `010-rendering`
+**Created**: 2026-12-01
+**Status**: Draft
 **Input**: User description: "Rendering - add a modular rendering subsystem for the 2D engine with renderer backend abstraction, deterministic frame rendering, renderable submission, camera-aware drawing, and testable diagnostics while preserving engine lifecycle and separation of concerns; refinement resolves invalid-renderable handling, culling/eligibility, image source formats, resize validation, duplicate names, and update patch semantics."
 
 ## User Scenarios & Testing *(mandatory)*

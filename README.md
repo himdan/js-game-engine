@@ -599,3 +599,44 @@ docker compose run --rm engine-tests node --test tests/integration/render-engine
 - [Implementation plan](specs/010-rendering/plan.md)
 - [Quickstart and validation guide](specs/010-rendering/quickstart.md)
 - [Task list](specs/010-rendering/tasks.md)
+
+### Foundation Quality and Roadmap Alignment
+
+- [Feature specification](specs/011-foundation-quality/spec.md)
+- [Implementation plan](specs/011-foundation-quality/plan.md)
+- [Quickstart and validation guide](specs/011-foundation-quality/quickstart.md)
+- [Task list](specs/011-foundation-quality/tasks.md)
+
+## Roadmap Alignment
+
+The high-level roadmap is maintained in [`roadmap.md`](roadmap.md). It includes evidence-based milestone status, a Phase 0-12 traceability matrix, and planned feature identifiers for remaining gaps (`012`-`023`).
+
+## Architecture Decision Records
+
+- [ADR-0001 Engine Core and Lifecycle](docs/adr/0001-engine-core-lifecycle.md)
+- [ADR-0002 Input System](docs/adr/0002-input-system.md)
+- [ADR-0003 Scene Management](docs/adr/0003-scene-management.md)
+- [ADR-0004 Entity and Component System](docs/adr/0004-entity-component-system.md)
+- [ADR-0005 Transform Management](docs/adr/0005-transform-management.md)
+- [ADR-0006 Camera and Viewport](docs/adr/0006-camera-viewport.md)
+- [ADR-0007 Asset Loading](docs/adr/0007-asset-loading.md)
+- [ADR-0008 Physics and Collision](docs/adr/0008-physics-collision.md)
+- [ADR-0009 Physics Response](docs/adr/0009-physics-response.md)
+- [ADR-0010 Rendering Architecture](docs/adr/0010-rendering-architecture.md)
+- [ADR-0011 Foundation Quality](docs/adr/0011-foundation-quality.md)
+
+## Quality Gates
+
+Run the full quality gate in Docker:
+
+```sh
+docker compose run --rm engine-tests npm run validate
+```
+
+Individual commands:
+
+```sh
+docker compose run --rm engine-tests npm run lint
+docker compose run --rm engine-tests npm test
+docker compose run --rm engine-tests npm run build
+```

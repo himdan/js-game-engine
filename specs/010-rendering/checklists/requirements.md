@@ -1,7 +1,7 @@
 # Specification Quality Checklist: Rendering
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning  
-**Created**: 2026-12-01  
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-01
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality

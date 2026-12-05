@@ -1,6 +1,6 @@
 # Implementation Plan: Rendering
 
-**Branch**: `010-rendering` | **Date**: 2026-12-01 | **Spec**: [spec.md](./spec.md)  
+**Branch**: `010-rendering` | **Date**: 2026-12-01 | **Spec**: [spec.md](./spec.md)
 **Input**: Feature specification from `/specs/010-rendering/spec.md`
 
 ## Summary
@@ -11,14 +11,14 @@ The refined contract resolves the open analysis findings: invalid definitions an
 
 ## Technical Context
 
-**Language/Version**: Native JavaScript ES modules, dependency-free, matching existing engine core.  
-**Primary Dependencies**: None. Built-in `node:test` and `node:perf_hooks` in tests only.  
-**Storage**: In-memory manager-owned renderable registry, frame/command caches, and diagnostics; no persistence.  
-**Testing**: Docker Compose `engine-tests`; `node:test` unit/integration/soak suites; no npm install.  
-**Target Platform**: Modern browsers supporting ES modules; headless Node.js in Docker for validation.  
-**Project Type**: Optional subsystem in a browser-focused JavaScript engine library.  
-**Performance Goals**: Deterministic frame ordering and eligibility; 10,000 diagnostics reads observational; bounded renderable submission and stable ordering for typical 2D scenes; no measurable regression in existing engine tests.  
-**Constraints**: Zero runtime dependencies; no DOM mutation outside renderer/backend surface resolution; no network/wall-clock coupling in render state; immutable manager-owned snapshots; atomic validation and patch application; explicit disposal; Docker-only validation; exact reuse of the 006 camera projection formula.  
+**Language/Version**: Native JavaScript ES modules, dependency-free, matching existing engine core.
+**Primary Dependencies**: None. Built-in `node:test` and `node:perf_hooks` in tests only.
+**Storage**: In-memory manager-owned renderable registry, frame/command caches, and diagnostics; no persistence.
+**Testing**: Docker Compose `engine-tests`; `node:test` unit/integration/soak suites; no npm install.
+**Target Platform**: Modern browsers supporting ES modules; headless Node.js in Docker for validation.
+**Project Type**: Optional subsystem in a browser-focused JavaScript engine library.
+**Performance Goals**: Deterministic frame ordering and eligibility; 10,000 diagnostics reads observational; bounded renderable submission and stable ordering for typical 2D scenes; no measurable regression in existing engine tests.
+**Constraints**: Zero runtime dependencies; no DOM mutation outside renderer/backend surface resolution; no network/wall-clock coupling in render state; immutable manager-owned snapshots; atomic validation and patch application; explicit disposal; Docker-only validation; exact reuse of the 006 camera projection formula.
 **Scale/Scope**: 2D Canvas backend first. Support `RECTANGLE`, `CIRCLE`, `IMAGE`, and `TEXT`; deterministic `layer`/`zIndex`/insertion ordering; world/screen spaces; optional unique names; handle/id/name image sources; frozen diagnostics. Exclude viewport culling, batching optimizations, shaders, post-processing, 3D, lighting, particles, and editor tooling.
 
 ## Constitution Check
@@ -40,7 +40,7 @@ The refined contract resolves the open analysis findings: invalid definitions an
 | ADR Governance | PASS | Significant architecture decisions are recorded in `docs/adr/0010-rendering-architecture.md` with context, decision, alternatives considered, and consequences. |
 | Architecture Constraints 1-7 | PASS | Runtime independent of tooling; game logic independent of backend; explicit lifecycle; no public internal leakage. |
 
-**Phase 0 gate result**: PASS.  
+**Phase 0 gate result**: PASS.
 **Phase 1 re-check result**: PASS - design keeps backend abstraction, documents all refined contracts, records significant architecture decisions in `docs/adr/0010-rendering-architecture.md`, and does not couple game logic to canvas APIs.
 
 ## Project Structure

@@ -9,14 +9,14 @@ Extend the existing 008 `PhysicsManager` with deterministic 2D collision respons
 
 ## Technical Context
 
-**Language/Version**: Native JavaScript ES modules, dependency-free, matching existing engine core.  
-**Primary Dependencies**: None. Built-in `node:test` and `node:perf_hooks` in tests only.  
-**Storage**: In-memory manager-owned collider records, caches, and diagnostics; no persistence.  
-**Testing**: Docker Compose `engine-tests`; `node:test` unit/integration/soak suites; no npm install.  
-**Target Platform**: Modern browsers supporting ES modules; headless Node.js in Docker for validation.  
-**Project Type**: Optional subsystem extension in a browser-focused JavaScript engine library.  
-**Performance Goals**: 1,000 colliders, 1,000 fixed steps with response, 10,000 reads, 100 lifecycle cycles; deterministic results; mean read handoff below 0.167 ms.  
-**Constraints**: Zero runtime dependencies; no renderer/scene/input/asset/DOM/network/wall-clock coupling; no game-loop hook; immutable manager-owned snapshots; atomic validation; explicit release/disposal; Docker-only validation.  
+**Language/Version**: Native JavaScript ES modules, dependency-free, matching existing engine core.
+**Primary Dependencies**: None. Built-in `node:test` and `node:perf_hooks` in tests only.
+**Storage**: In-memory manager-owned collider records, caches, and diagnostics; no persistence.
+**Testing**: Docker Compose `engine-tests`; `node:test` unit/integration/soak suites; no npm install.
+**Target Platform**: Modern browsers supporting ES modules; headless Node.js in Docker for validation.
+**Project Type**: Optional subsystem extension in a browser-focused JavaScript engine library.
+**Performance Goals**: 1,000 colliders, 1,000 fixed steps with response, 10,000 reads, 100 lifecycle cycles; deterministic results; mean read handoff below 0.167 ms.
+**Constraints**: Zero runtime dependencies; no renderer/scene/input/asset/DOM/network/wall-clock coupling; no game-loop hook; immutable manager-owned snapshots; atomic validation; explicit release/disposal; Docker-only validation.
 **Scale/Scope**: Extends 008 shapes (axis-aligned rectangles, circles). Adds response properties and impulse resolution. Excludes rotation, angular velocity, friction, joints, constraints, CCD, broadphase, force accumulators.
 
 ## Constitution Check
@@ -37,7 +37,7 @@ Extend the existing 008 `PhysicsManager` with deterministic 2D collision respons
 | Incremental and Evidence-Based Development | PASS | Spec-first, tests-first, Docker validation gates. |
 | Architecture Constraints 1–7 | PASS | Lifecycle explicit; no internal leakage; engine.info unchanged. |
 
-**Phase 0 gate result**: PASS.  
+**Phase 0 gate result**: PASS.
 **Phase 1 re-check result**: PASS - additive fields and response resolution do not introduce coupling or constitutional violations.
 
 ## Project Structure

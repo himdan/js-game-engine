@@ -4,7 +4,7 @@ description: "Task list for rendering feature implementation"
 
 # Tasks: Rendering
 
-**Input**: Design documents from `/specs/010-rendering/`  
+**Input**: Design documents from `/specs/010-rendering/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
 
 **Tests**: Required by spec/constitution. Write tests first, confirm they fail, then implement.
