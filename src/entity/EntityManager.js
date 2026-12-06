@@ -22,9 +22,11 @@ export class EntityManager {
     this._state = EntityManagerState.DETACHED;
     this._registry = new Map();
     this._destroyedIds = new Set();
+    this._releasedIds = new Set();
     this._nextId = 0;
     this._operationSequence = 0;
     this._lastOperation = null;
+    this._lastFailure = null;
     this._lastReleaseFailure = null;
     this._releasing = false;
     this._diagnosticsCache = null;
@@ -91,15 +93,21 @@ export class EntityManager {
   get diagnostics() {
     if (this._diagnosticsCache === null) {
       let componentCount = 0;
+      let activeCount = 0;
       for (const entity of this._registry.values()) {
         componentCount += entity._components.size;
+        if (entity.active) activeCount += 1;
       }
+      const entityCount = this._registry.size;
       this._diagnosticsCache = EntityDiagnostics.snapshot({
         state: this._state,
-        entityCount: this._registry.size,
+        entityCount,
         entityIds: [...this._registry.keys()],
         componentCount,
+        activeCount,
+        inactiveCount: entityCount - activeCount,
         lastOperation: this._lastOperation,
+        lastFailure: this._lastFailure ?? null,
         lastReleaseFailure: this._lastReleaseFailure
       });
     }
@@ -294,6 +302,58 @@ export class EntityManager {
     return result;
   }
 
+  getState(target) {
+    let entityId = this._candidateId(target);
+    try {
+      this._guard('getState', false);
+      const entity = this._resolveTarget(target, 'getState');
+      entityId = entity.id;
+      return Object.freeze({
+        id: entity.id,
+        state: entity.state,
+        active: entity.active,
+        componentNames: entity.componentNames
+      });
+    } catch (error) {
+      this._reject('getState', error, { entityId });
+    }
+  }
+
+  isActive(target) {
+    let entityId = this._candidateId(target);
+    try {
+      this._guard('isActive', false);
+      return this._resolveTarget(target, 'isActive').active;
+    } catch (error) {
+      this._reject('isActive', error, { entityId });
+    }
+  }
+
+  setActive(target, active) {
+    let entityId = this._candidateId(target);
+    try {
+      this._guard('setActive', true);
+      if (typeof active !== 'boolean') {
+        throw this._error('active must be a strict boolean', {
+          code: ENTITY_ERROR_CODES.INVALID_ACTIVE_VALUE,
+          phase: 'setActive',
+          field: 'active',
+          details: { valueKind: active === null ? 'null' : typeof active }
+        });
+      }
+      const entity = this._resolveTarget(target, 'setActive');
+      entityId = entity.id;
+      if (entity.active !== active) {
+        entity._active = active;
+        this._invalidateDiagnostics();
+      }
+      this._recordOperation('setActive', { entityId });
+      return this.getState(entity.id);
+    } catch (error) {
+      this._reject('setActive', error, { entityId });
+    }
+  }
+
   destroyEntity(target) {
     let id = null;
     try {
@@ -393,6 +453,13 @@ export class EntityManager {
           field: id
         });
       }
+      if (this._releasedIds.has(id)) {
+        throw this._error(`Entity '${id}' is released`, {
+          code: ENTITY_ERROR_CODES.ENTITY_RELEASED,
+          phase: operation,
+          field: id
+        });
+      }
       throw this._error(`Unknown entity '${id}'`, {
         code: ENTITY_ERROR_CODES.UNKNOWN_ENTITY,
         phase: operation,
@@ -420,8 +487,9 @@ export class EntityManager {
   }
 
   _invalidEntity(operation) {
+    const isActivation = operation === 'setActive' || operation === 'isActive' || operation === 'getState';
     return this._error('Target must be an entity identity or Entity instance', {
-      code: ENTITY_ERROR_CODES.INVALID_ENTITY,
+      code: isActivation ? ENTITY_ERROR_CODES.INVALID_TARGET : ENTITY_ERROR_CODES.INVALID_ENTITY,
       phase: operation,
       field: 'target'
     });
@@ -521,12 +589,22 @@ export class EntityManager {
   }
 
   _reject(operation, error, context = {}) {
+    if (error instanceof EntityError && error.code !== ENTITY_ERROR_CODES.RELEASE_FAILED) {
+      this._lastFailure = EntityDiagnostics.failure({
+        code: error.code,
+        message: error.message,
+        phase: error.phase ?? operation,
+        field: error.field ?? null,
+        entityId: context.entityId ?? null,
+        componentName: context.componentName ?? null
+      });
+    }
     this._recordOperation(operation, {
       ...context,
       outcome: 'rejected',
-      code: error.code,
-      phase: error.phase ?? operation,
-      field: error.field ?? null
+      code: error?.code ?? null,
+      phase: error?.phase ?? operation,
+      field: error?.field ?? null
     });
     throw error;
   }

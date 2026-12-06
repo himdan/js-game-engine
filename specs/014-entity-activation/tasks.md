@@ -26,8 +26,8 @@ description: "Task list for entity activation feature implementation"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Verify spec/plan/research/data-model/contracts/quickstart alignment on strict booleans, lifecycle retention, error codes, and 004 compatibility in `specs/014-entity-activation/`
-- [ ] T002 [P] Run baseline 004 entity/scene tests in Docker: `docker compose run --rm engine-tests node --test tests/unit/entity.test.js tests/integration/entity-scene.test.js`
+- [X] T001 Verify spec/plan/research/data-model/contracts/quickstart alignment on strict booleans, lifecycle retention, error codes, and 004 compatibility in `specs/014-entity-activation/`
+- [X] T002 [P] Run baseline 004 entity/scene tests in Docker: `docker compose run --rm engine-tests node --test tests/unit/entity.test.js tests/integration/entity-scene.test.js`
 
 ---
 
@@ -35,12 +35,12 @@ description: "Task list for entity activation feature implementation"
 
 **⚠️ CRITICAL**: Complete before user story work.
 
-- [ ] T003 Add active default and state constants in `src/entity/config.js`
-- [ ] T004 [P] Create `EntityError` and `ENTITY_ERROR_CODES` per `contracts/errors.md` in `src/errors/EntityError.js`
-- [ ] T005 [P] Add active field to frozen entity/snapshot builders in `src/entity/Entity.js`
-- [ ] T006 [P] Add strict boolean and target validation helpers in `src/entity/EntityValidation.js`
-- [ ] T007 [P] Create frozen diagnostics builder and entity fixtures in `src/entity/EntityDiagnostics.js` and `tests/fakes/entity-fixtures.js`
-- [ ] T008 Additive public exports in `src/index.js`
+- [X] T003 Add active default and state constants in `src/entity/config.js`
+- [X] T004 [P] Create `EntityError` and `ENTITY_ERROR_CODES` per `contracts/errors.md` in `src/errors/EntityError.js`
+- [X] T005 [P] Add active field to frozen entity/snapshot builders in `src/entity/Entity.js`
+- [X] T006 [P] Add strict boolean and target validation helpers in `src/entity/EntityValidation.js`
+- [X] T007 [P] Create frozen diagnostics builder and entity fixtures in `src/entity/EntityDiagnostics.js` and `tests/fakes/entity-fixtures.js`
+- [X] T008 Additive public exports in `src/index.js`
 
 **Checkpoint**: Foundation ready; user story implementation can begin.
 
@@ -58,16 +58,16 @@ description: "Task list for entity activation feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T009 [P] [US1] Add default-active, toggle, snapshot, and state-preservation tests (FR-001, FR-003, FR-004, FR-005) in `tests/unit/entity-activation.test.js`
-- [ ] T010 [P] [US1] Add strict boolean, invalid target, and idempotence tests (FR-001, FR-010) in `tests/unit/entity-activation.test.js`
-- [ ] T011 [P] [US1] Add `EntityError` code/phase/field tests (FR-006) in `tests/unit/entity-errors.test.js`
+- [X] T009 [P] [US1] Add default-active, toggle, snapshot, and state-preservation tests (FR-001, FR-003, FR-004, FR-005) in `tests/unit/entity-activation.test.js`
+- [X] T010 [P] [US1] Add strict boolean, invalid target, and idempotence tests (FR-001, FR-010) in `tests/unit/entity-activation.test.js`
+- [X] T011 [P] [US1] Add `EntityError` code/phase/field tests (FR-006) in `tests/unit/entity-errors.test.js`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implement `setActive` with strict boolean validation and atomic mutation in `src/entity/EntityManager.js`
-- [ ] T013 [US1] Implement `isActive` and extend `getState` snapshot with frozen `active` field in `src/entity/EntityManager.js`
-- [ ] T014 [US1] Record activation operation/failure diagnostics in `src/entity/EntityManager.js`
-- [ ] T015 [US1] Export activation API and errors while keeping existing exports stable in `src/index.js`
+- [X] T012 [US1] Implement `setActive` with strict boolean validation and atomic mutation in `src/entity/EntityManager.js`
+- [X] T013 [US1] Implement `isActive` and extend `getState` snapshot with frozen `active` field in `src/entity/EntityManager.js`
+- [X] T014 [US1] Record activation operation/failure diagnostics in `src/entity/EntityManager.js`
+- [X] T015 [US1] Export activation API and errors while keeping existing exports stable in `src/index.js`
 
 **Checkpoint**: US1 independently testable; activation works for live entities.
 
@@ -85,15 +85,15 @@ description: "Task list for entity activation feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T016 [P] [US2] Add scene suspend/resume active-state retention tests (FR-005) in `tests/integration/entity-scene.test.js`
-- [ ] T017 [P] [US2] Add destroyed/foreign/unknown target rejection tests (FR-006) in `tests/unit/entity-errors.test.js`
-- [ ] T018 [P] [US2] Add engine pause/resume/dispose activation safety tests (FR-006, FR-008) in `tests/integration/entity-scene.test.js`
+- [X] T016 [P] [US2] Add scene suspend/resume active-state retention tests (FR-005) in `tests/integration/entity-scene.test.js`
+- [X] T017 [P] [US2] Add destroyed/foreign/unknown target rejection tests (FR-006) in `tests/unit/entity-errors.test.js`
+- [X] T018 [P] [US2] Add engine pause/resume/dispose activation safety tests (FR-006, FR-008) in `tests/integration/entity-scene.test.js`
 
 ### Implementation for User Story 2
 
-- [ ] T019 [US2] Ensure scene suspend/resume does not mutate `active` in `src/scene/Scene.js`
-- [ ] T020 [US2] Ensure destroy/dispose retire activation access with stable errors in `src/entity/EntityManager.js`
-- [ ] T021 [US2] Verify no `engine.info` changes from lifecycle mapping in `src/engine/Engine.js`
+- [X] T019 [US2] Ensure scene suspend/resume does not mutate `active` in `src/scene/Scene.js`
+- [X] T020 [US2] Ensure destroy/dispose retire activation access with stable errors in `src/entity/EntityManager.js`
+- [X] T021 [US2] Verify no `engine.info` changes from lifecycle mapping in `src/engine/Engine.js`
 
 **Checkpoint**: US2 independently testable; lifecycle contracts pass.
 
@@ -111,14 +111,14 @@ description: "Task list for entity activation feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T022 [P] [US3] Add diagnostics freeze/observational/read-after-dispose tests (FR-007) in `tests/unit/diagnostics-entity.test.js`
-- [ ] T023 [P] [US3] Add 004 compatibility and zero-dependency export tests (FR-008, FR-009) in `tests/unit/entity.test.js`
-- [ ] T024 [P] [US3] Add 10,000-read soak with no state mutation assertions (SC-004) in `tests/integration/entity-activation-soak.test.js`
+- [X] T022 [P] [US3] Add diagnostics freeze/observational/read-after-dispose tests (FR-007) in `tests/unit/diagnostics-entity.test.js`
+- [X] T023 [P] [US3] Add 004 compatibility and zero-dependency export tests (FR-008, FR-009) in `tests/unit/entity.test.js`
+- [X] T024 [P] [US3] Add 10,000-read soak with no state mutation assertions (SC-004) in `tests/integration/entity-activation-soak.test.js`
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] Finalize diagnostics caching and active/inactive counts in `src/entity/EntityDiagnostics.js`
-- [ ] T026 [US3] Harden error paths for disposed manager and foreign targets in `src/entity/EntityManager.js`
+- [X] T025 [US3] Finalize diagnostics caching and active/inactive counts in `src/entity/EntityDiagnostics.js`
+- [X] T026 [US3] Harden error paths for disposed manager and foreign targets in `src/entity/EntityManager.js`
 
 **Checkpoint**: US3 independently testable; diagnostics/compatibility contracts pass.
 
@@ -126,8 +126,8 @@ description: "Task list for entity activation feature implementation"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T027 [P] Update documentation in `README.md` and add ADR at `docs/adr/0014-entity-activation.md`
-- [ ] T028 Run full Docker validation and zero-runtime-dependency verification: `docker compose run --rm engine-tests npm test`
+- [X] T027 [P] Update documentation in `README.md` and add ADR at `docs/adr/0014-entity-activation.md`
+- [X] T028 Run full Docker validation and zero-runtime-dependency verification: `docker compose run --rm engine-tests npm test`
 
 ---
 

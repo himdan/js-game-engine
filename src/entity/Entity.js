@@ -29,6 +29,7 @@ export class Entity {
     this._id = id;
     this._owner = owner;
     this._state = EntityState.LIVE;
+    this._active = true;
     this._components = new Map();
   }
 
@@ -38,6 +39,10 @@ export class Entity {
 
   get state() {
     return this._state;
+  }
+
+  get active() {
+    return this._active;
   }
 
   get componentNames() {

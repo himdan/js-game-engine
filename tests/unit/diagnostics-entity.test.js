@@ -20,7 +20,10 @@ test('diagnostics expose frozen bounded fields and never mutate state', () => {
     'entityIds',
     'componentCount',
     'lastOperation',
-    'lastReleaseFailure'
+    'lastReleaseFailure',
+    'activeCount',
+    'inactiveCount',
+    'lastFailure'
   ]);
   assert.ok(Object.isFrozen(snapshot));
   assert.ok(Object.isFrozen(snapshot.entityIds));

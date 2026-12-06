@@ -84,3 +84,27 @@ test('reentrant mutations from a release callback are rejected without escaping'
     'a caught reentrancy rejection is not a release failure'
   );
 });
+
+test('activation errors expose stable codes, phases, and fields', () => {
+  const manager = new EntityManager();
+  const entity = manager.createEntity();
+  assert.throws(() => manager.setActive(entity, 'nope'), (error) => {
+    assert.equal(error.name, 'EntityError');
+    assert.equal(error.code, ENTITY_ERROR_CODES.INVALID_ACTIVE_VALUE);
+    assert.equal(error.phase, 'setActive');
+    assert.equal(error.field, 'active');
+    return true;
+  });
+  assert.throws(() => manager.isActive({}), (error) => {
+    assert.equal(error.code, ENTITY_ERROR_CODES.INVALID_TARGET);
+    assert.equal(error.phase, 'isActive');
+    assert.equal(error.field, 'target');
+    return true;
+  });
+  manager.dispose();
+  assert.throws(() => manager.setActive('e1', true), (error) => {
+    assert.equal(error.code, ENTITY_ERROR_CODES.MANAGER_DISPOSED);
+    assert.equal(error.phase, 'setActive');
+    return true;
+  });
+});

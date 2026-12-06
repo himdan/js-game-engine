@@ -643,6 +643,13 @@ docker compose run --rm engine-tests node --test tests/integration/render-engine
 - [Quickstart and validation guide](specs/011-foundation-quality/quickstart.md)
 - [Task list](specs/011-foundation-quality/tasks.md)
 
+### Entity Activation
+
+- [Feature specification](specs/014-entity-activation/spec.md)
+- [Implementation plan](specs/014-entity-activation/plan.md)
+- [Quickstart and validation guide](specs/014-entity-activation/quickstart.md)
+- [Task list](specs/014-entity-activation/tasks.md)
+
 ## Roadmap Alignment
 
 The high-level roadmap is maintained in [`roadmap.md`](roadmap.md). It includes evidence-based milestone status, a Phase 0-12 traceability matrix, and planned feature identifiers for remaining gaps (`012`-`023`).
@@ -661,6 +668,8 @@ The high-level roadmap is maintained in [`roadmap.md`](roadmap.md). It includes 
 - [ADR-0010 Rendering Architecture](docs/adr/0010-rendering-architecture.md)
 - [ADR-0011 Foundation Quality](docs/adr/0011-foundation-quality.md)
 - [ADR-0012 Event System](docs/adr/0012-event-system.md)
+- [ADR-0013 Rendering Extensions](docs/adr/0013-rendering-extensions.md)
+- [ADR-0014 Entity Activation](docs/adr/0014-entity-activation.md)
 
 ## Quality Gates
 
