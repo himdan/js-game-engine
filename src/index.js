@@ -40,5 +40,8 @@ export { RenderManager } from './render/RenderManager.js';
 export { RenderManagerState, RenderSpace, RenderableType } from './render/config.js';
 export { RenderDiagnostics } from './render/RenderDiagnostics.js';
 export { RenderError, RENDER_ERROR_CODES } from './errors/RenderError.js';
+export { EventManager } from './events/EventManager.js';
+export { EventManagerState } from './events/config.js';
+export { EventError, EVENT_ERROR_CODES } from './errors/EventError.js';
 export { Renderer } from './renderer/Renderer.js';
 export { Canvas2DRenderer } from './renderer/Canvas2DRenderer.js';

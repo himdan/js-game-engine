@@ -3,6 +3,7 @@ import { CameraManagerState } from '../camera/config.js';
 import { PhysicsManagerState } from '../physics/config.js';
 import { RenderManagerState } from '../render/config.js';
 import { RENDER_ERROR_CODES, RenderError } from '../errors/RenderError.js';
+import { EventManagerState, LIFECYCLE_EVENT_TYPES } from '../events/config.js';
 import { normalizeConfig } from '../config/EngineConfig.js';
 import { EngineError, ERROR_CODES } from '../errors/EngineError.js';
 import { RuntimeDiagnostics } from '../diagnostics/RuntimeDiagnostics.js';
@@ -43,6 +44,8 @@ export class Engine {
     this._assets = null;
     this._physics = null;
     this._render = null;
+    this._events = null;
+    this._lifecycleEventSequence = 0;
     this._updateHook = null;
     this._renderHook = null;
 
@@ -118,12 +121,16 @@ export class Engine {
     if (this._render !== null && this._render.state === RenderManagerState.DETACHED) {
       this._render.attach();
     }
+    if (this._events !== null && this._events.state === EventManagerState.DETACHED) {
+      this._events.attach();
+    }
     this._wireTransformObserver();
     this._wireCameraObserver();
     this._wireRenderManagers();
     this._scenes?.attach();
     this._input?.attach();
     this._state = LifecycleState.INITIALIZED;
+    this._publishLifecycleEvent(LIFECYCLE_EVENT_TYPES.INIT, 'init');
 
     if (this.config.debug) {
       this._logger.debug({ code: 'LIFECYCLE', state: this._state });
@@ -154,6 +161,9 @@ export class Engine {
     if (this._assets?.state === AssetManagerState.SUSPENDED) {
       this._assets.resume();
     }
+    if (this._events?.state === EventManagerState.SUSPENDED) {
+      this._events.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -161,6 +171,7 @@ export class Engine {
       this._input.resume();
     }
     this._loop.start();
+    this._publishLifecycleEvent(LIFECYCLE_EVENT_TYPES.START, 'start');
   }
 
   pause() {
@@ -189,12 +200,16 @@ export class Engine {
     if (this._render?.state === RenderManagerState.ACTIVE) {
       this._render.suspend();
     }
+    if (this._events?.state === EventManagerState.ACTIVE) {
+      this._events.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
     if (this._input?.state === InputState.ACTIVE) {
       this._input.suspend();
     }
+    this._publishLifecycleEvent(LIFECYCLE_EVENT_TYPES.PAUSE, 'pause');
   }
 
   resume() {
@@ -223,6 +238,9 @@ export class Engine {
     if (this._render?.state === RenderManagerState.SUSPENDED) {
       this._render.resume();
     }
+    if (this._events?.state === EventManagerState.SUSPENDED) {
+      this._events.resume();
+    }
     if (this._scenes?.state === ManagerState.SUSPENDED) {
       this._scenes.resume();
     }
@@ -230,6 +248,7 @@ export class Engine {
       this._input.resume();
     }
     this._loop.start();
+    this._publishLifecycleEvent(LIFECYCLE_EVENT_TYPES.RESUME, 'resume');
   }
 
   stop() {
@@ -255,17 +274,22 @@ export class Engine {
     if (this._render?.state === RenderManagerState.ACTIVE) {
       this._render.suspend();
     }
+    if (this._events?.state === EventManagerState.ACTIVE) {
+      this._events.suspend();
+    }
     if (this._scenes?.state === ManagerState.ACTIVE) {
       this._scenes.suspend();
     }
     if (this._input?.state === InputState.ACTIVE) {
       this._input.suspend();
     }
+    this._publishLifecycleEvent(LIFECYCLE_EVENT_TYPES.STOP, 'stop');
   }
 
   dispose() {
     this._assertNotDisposed('dispose');
     this._loop.stop();
+    this._publishLifecycleEvent(LIFECYCLE_EVENT_TYPES.DISPOSE, 'dispose');
     if (this._scenes !== null && this._scenes.state !== ManagerState.DISPOSED) {
       this._scenes.dispose();
     }
@@ -292,6 +316,9 @@ export class Engine {
     }
     if (this._physics !== null && this._physics.state !== PhysicsManagerState.DISPOSED) {
       this._physics.dispose();
+    }
+    if (this._events !== null && this._events.state !== EventManagerState.DISPOSED) {
+      this._events.dispose();
     }
     this._visibility.detach();
     this._renderer.dispose();
@@ -413,6 +440,30 @@ export class Engine {
     return this;
   }
 
+  attachEvents(manager) {
+    this._assertNotDisposed('attachEvents');
+    if (this._state !== LifecycleState.CREATED || this._events !== null) {
+      throw new EngineError(
+        ERROR_CODES.INVALID_TRANSITION,
+        'Events can only be attached once while the engine is CREATED',
+        { phase: this._state }
+      );
+    }
+    this._events = manager;
+    return this;
+  }
+
+  attachEvent(manager) {
+    return this.attachEvents(manager);
+  }
+
+  publishEvent(type, payload) {
+    if (this._events === null) {
+      return null;
+    }
+    return this._events.publish(type, payload);
+  }
+
   resize(width, height) {
     this._assertNotDisposed('resize');
     if (!Number.isFinite(width) || width <= 0) {
@@ -481,6 +532,10 @@ export class Engine {
     return this._render;
   }
 
+  get events() {
+    return this._events;
+  }
+
   get info() {
     return this._diagnostics.snapshot(this._state);
   }
@@ -539,6 +594,20 @@ export class Engine {
   _handleVisible() {
     if (this._state === LifecycleState.PAUSED) {
       this.resume();
+    }
+  }
+
+  _publishLifecycleEvent(type, phase) {
+    if (this._events === null) {
+      return;
+    }
+    if (this._events.state === EventManagerState.DISPOSED) {
+      return;
+    }
+    try {
+      this._events.publish(type, { sequence: ++this._lifecycleEventSequence, phase });
+    } catch {
+      // Lifecycle publication must not break engine transitions.
     }
   }
 
