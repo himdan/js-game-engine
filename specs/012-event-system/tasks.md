@@ -26,8 +26,8 @@ description: "Task list for event system feature implementation"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Verify spec/plan/research/data-model/contracts/quickstart alignment on queue semantics, freeze behavior, lifecycle vocabulary, error codes, and `engine.info` stability in `specs/012-event-system/`
-- [ ] T002 [P] Run baseline targeted tests in Docker: `docker compose run --rm engine-tests node --test tests/unit/frame-handoff.test.js tests/integration/engine-loop.test.js`
+- [X] T001 Verify spec/plan/research/data-model/contracts/quickstart alignment on queue semantics, freeze behavior, lifecycle vocabulary, error codes, and `engine.info` stability in `specs/012-event-system/`
+- [X] T002 [P] Run baseline targeted tests in Docker: `docker compose run --rm engine-tests node --test tests/unit/frame-handoff.test.js tests/integration/engine-loop.test.js`
 
 ---
 
@@ -59,15 +59,15 @@ description: "Task list for event system feature implementation"
 > Write these tests first and confirm they fail before implementation.
 
 - [ ] T009 [P] [US1] Add queue ordering, sequence, freeze, snapshot, and drain tests (FR-001, FR-002, FR-003) in `tests/unit/event.test.js`
-- [ ] T010 [P] [US1] Add validation, capacity/overflow, and atomicity tests (FR-004, FR-005) in `tests/unit/event-validation.test.js`
-- [ ] T011 [P] [US1] Add stable event error code/phase/field tests (FR-005, FR-007) in `tests/unit/event-errors.test.js`
+- [X] T010 [P] [US1] Add validation, capacity/overflow, and atomicity tests (FR-004, FR-005) in `tests/unit/event-validation.test.js`
+- [X] T011 [P] [US1] Add stable event error code/phase/field tests (FR-005, FR-007) in `tests/unit/event-errors.test.js`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implement validated `publish` with deep-freeze and monotonic sequence from `data-model.md` in `src/events/EventManager.js`
-- [ ] T013 [US1] Implement observational `snapshot`, `clear`, and `drain` with frozen array results in `src/events/EventManager.js`
-- [ ] T014 [US1] Record operation/failure diagnostics for publication and drain in `src/events/EventManager.js`
-- [ ] T015 [US1] Export `EventManager` and `EventManagerState` while keeping existing exports stable in `src/index.js`
+- [X] T012 [US1] Implement validated `publish` with deep-freeze and monotonic sequence from `data-model.md` in `src/events/EventManager.js`
+- [X] T013 [US1] Implement observational `snapshot`, `clear`, and `drain` with frozen array results in `src/events/EventManager.js`
+- [X] T014 [US1] Record operation/failure diagnostics for publication and drain in `src/events/EventManager.js`
+- [X] T015 [US1] Export `EventManager` and `EventManagerState` while keeping existing exports stable in `src/index.js`
 
 **Checkpoint**: US1 independently testable with a deterministic queue.
 
@@ -85,16 +85,16 @@ description: "Task list for event system feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T016 [P] [US2] Add attach/getter and lifecycle event ordering tests (FR-008) in `tests/integration/event-engine.test.js`
-- [ ] T017 [P] [US2] Add detached-manager and rejected-transition no-op tests (FR-010) in `tests/integration/event-engine.test.js`
-- [ ] T018 [P] [US2] Add `engine.info` contract equality and diagnostics exposure tests (FR-009) in `tests/integration/event-engine.test.js`
+- [X] T016 [P] [US2] Add attach/getter and lifecycle event ordering tests (FR-008) in `tests/integration/event-engine.test.js`
+- [X] T017 [P] [US2] Add detached-manager and rejected-transition no-op tests (FR-010) in `tests/integration/event-engine.test.js`
+- [X] T018 [P] [US2] Add `engine.info` contract equality and diagnostics exposure tests (FR-009) in `tests/integration/event-engine.test.js`
 
 ### Implementation for User Story 2
 
-- [ ] T019 [US2] Implement `attachEvent` once while `CREATED` and `engine.events` getter in `src/engine/Engine.js`
-- [ ] T020 [US2] Publish documented frozen lifecycle events in `src/engine/Engine.js` per `contracts/engine-integration.md`
-- [ ] T021 [US2] Map engine pause/stop/dispose to manager `suspend`/`suspend`/`dispose` without throwing on disposed managers in `src/engine/Engine.js`
-- [ ] T022 [US2] Keep `engine.info` unchanged and expose diagnostics only via `engine.events.diagnostics` in `src/engine/Engine.js`
+- [X] T019 [US2] Implement `attachEvent` once while `CREATED` and `engine.events` getter in `src/engine/Engine.js`
+- [X] T020 [US2] Publish documented frozen lifecycle events in `src/engine/Engine.js` per `contracts/engine-integration.md`
+- [X] T021 [US2] Map engine pause/stop/dispose to manager `suspend`/`suspend`/`dispose` without throwing on disposed managers in `src/engine/Engine.js`
+- [X] T022 [US2] Keep `engine.info` unchanged and expose diagnostics only via `engine.events.diagnostics` in `src/engine/Engine.js`
 
 **Checkpoint**: US2 independently testable; lifecycle publication works.
 
@@ -112,15 +112,15 @@ description: "Task list for event system feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T023 [P] [US3] Add diagnostics freeze/observational/read-after-dispose tests (FR-006, FR-013) in `tests/unit/diagnostics-event.test.js`
-- [ ] T024 [P] [US3] Add 10,000-read soak and no-mutation assertions (FR-011, SC-002) in `tests/integration/event-soak.test.js`
-- [ ] T025 [P] [US3] Add public export and zero-dependency import tests (FR-012) in `tests/unit/event-errors.test.js`
+- [X] T023 [P] [US3] Add diagnostics freeze/observational/read-after-dispose tests (FR-006, FR-013) in `tests/unit/diagnostics-event.test.js`
+- [X] T024 [P] [US3] Add 10,000-read soak and no-mutation assertions (FR-011, SC-002) in `tests/integration/event-soak.test.js`
+- [X] T025 [P] [US3] Add public export and zero-dependency import tests (FR-012) in `tests/unit/event-errors.test.js`
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] Finalize diagnostics caching/invalidation in `src/events/EventManager.js`
-- [ ] T027 [US3] Harden disposal idempotence and post-disposal rejection in `src/events/EventManager.js`
-- [ ] T028 [US3] Ensure `EventError`, `EVENT_ERROR_CODES`, `EventManager`, and `EventManagerState` are exported in `src/index.js`
+- [X] T026 [US3] Finalize diagnostics caching/invalidation in `src/events/EventManager.js`
+- [X] T027 [US3] Harden disposal idempotence and post-disposal rejection in `src/events/EventManager.js`
+- [X] T028 [US3] Ensure `EventError`, `EVENT_ERROR_CODES`, `EventManager`, and `EventManagerState` are exported in `src/index.js`
 
 **Checkpoint**: US3 independently testable; diagnostics/safety contracts pass.
 
@@ -128,8 +128,8 @@ description: "Task list for event system feature implementation"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T029 [P] Document event system in `README.md` and add the ADR at `docs/adr/0012-event-system.md`
-- [ ] T030 Run full Docker validation, zero-runtime-dependency verification, and `npm run lint`: `docker compose run --rm engine-tests npm test`
+- [X] T029 [P] Document event system in `README.md` and add the ADR at `docs/adr/0012-event-system.md`
+- [X] T030 Run full Docker validation, zero-runtime-dependency verification, and `npm run lint`: `docker compose run --rm engine-tests npm test`
 
 ---
 

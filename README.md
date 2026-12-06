@@ -347,6 +347,26 @@ docker compose run --rm engine-tests npm test
 docker compose run --rm engine-tests node --test tests/integration/camera-soak.test.js
 ```
 
+## Event System
+
+The `EventManager` module provides a centralized, engine-owned, bounded FIFO event queue. Events are published as deeply frozen snapshots with monotonic sequence numbers. Consumption is explicit via `snapshot()`, `drain()`, and `clear()`; there are no callbacks, promises, or observers.
+
+```js
+import { Engine, EventManager } from './src/index.js';
+
+const engine = new Engine({ canvas: '#game' });
+const events = new EventManager({ capacity: 256 });
+engine.attachEvents(events);
+await engine.initialize();
+
+console.log(events.snapshot());
+// [{ sequence, type: 'engine:init', payload: { sequence, phase: 'init' }, stage }]
+console.log(engine.events.diagnostics);
+console.log(events.drain()); // empties queue
+```
+
+Lifecycle events are published for `engine:init`, `engine:start`, `engine:pause`, `engine:resume`, `engine:stop`, and `engine:dispose`. `engine.info` remains unchanged; diagnostics are exposed only through `engine.events.diagnostics`. Invalid operations throw `EventError` with stable codes from `EVENT_ERROR_CODES`.
+
 ## Asset Loading
 
 Assets are opaque requests owned by one `AssetManager`. Register a trimmed, unique logical name
@@ -624,6 +644,7 @@ The high-level roadmap is maintained in [`roadmap.md`](roadmap.md). It includes 
 - [ADR-0009 Physics Response](docs/adr/0009-physics-response.md)
 - [ADR-0010 Rendering Architecture](docs/adr/0010-rendering-architecture.md)
 - [ADR-0011 Foundation Quality](docs/adr/0011-foundation-quality.md)
+- [ADR-0012 Event System](docs/adr/0012-event-system.md)
 
 ## Quality Gates
 
