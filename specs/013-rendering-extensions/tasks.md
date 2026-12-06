@@ -26,8 +26,8 @@ description: "Task list for rendering extensions feature implementation"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Verify spec/plan/research/data-model/contracts/quickstart alignment on transform defaults, sprite frame validation, 010 compatibility, and Docker-only validation in `specs/013-rendering-extensions/`
-- [ ] T002 [P] Run baseline 010 render tests in Docker: `docker compose run --rm engine-tests node --test tests/unit/render.test.js tests/unit/render-validation.test.js tests/unit/render-math.test.js tests/integration/render-engine.test.js`
+- [X] T001 Verify spec/plan/research/data-model/contracts/quickstart alignment on transform defaults, sprite frame validation, 010 compatibility, and Docker-only validation in `specs/013-rendering-extensions/`
+- [X] T002 [P] Run baseline 010 render tests in Docker: `docker compose run --rm engine-tests node --test tests/unit/render.test.js tests/unit/render-validation.test.js tests/unit/render-math.test.js tests/integration/render-engine.test.js`
 
 ---
 
@@ -35,11 +35,11 @@ description: "Task list for rendering extensions feature implementation"
 
 **⚠️ CRITICAL**: Complete before user story work.
 
-- [ ] T003 Add `RenderableType.SPRITE` and extended field defaults in `src/render/config.js`
-- [ ] T004 [P] Add extended validation helpers and error codes per `contracts/errors.md` in `src/render/RenderValidation.js` and `src/errors/RenderError.js`
-- [ ] T005 [P] Extend frozen snapshot builders with `opacity`, `scaleX`, `scaleY`, `rotation`, and sprite frame fields in `src/render/Renderable.js`
-- [ ] T006 [P] Extend fake renderer/capture fixtures for extended command fields in `tests/fakes/render-fixtures.js`
-- [ ] T007 Additive public export updates in `src/index.js`
+- [X] T003 Add `RenderableType.SPRITE` and extended field defaults in `src/render/config.js`
+- [X] T004 [P] Add extended validation helpers and error codes per `contracts/errors.md` in `src/render/RenderValidation.js` and `src/errors/RenderError.js`
+- [X] T005 [P] Extend frozen snapshot builders with `opacity`, `scaleX`, `scaleY`, `rotation`, and sprite frame fields in `src/render/Renderable.js`
+- [X] T006 [P] Extend fake renderer/capture fixtures for extended command fields in `tests/fakes/render-fixtures.js`
+- [X] T007 Additive public export updates in `src/index.js`
 
 **Checkpoint**: Foundation ready; user story implementation can begin.
 
@@ -57,17 +57,17 @@ description: "Task list for rendering extensions feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T008 [P] [US1] Add extended field default, boundary, and invalid-value tests (FR-001, FR-002) in `tests/unit/render-validation.test.js`
-- [ ] T009 [P] [US1] Add snapshot freeze and 010-definition stability tests (FR-006) in `tests/unit/render.test.js`
-- [ ] T010 [P] [US1] Add transform command and ordering/no-culling tests (FR-005, FR-006) in `tests/unit/render-math.test.js`
-- [ ] T011 [P] [US1] Add extended field error code/field tests (FR-002) in `tests/unit/render-errors.test.js`
+- [X] T008 [P] [US1] Add extended field default, boundary, and invalid-value tests (FR-001, FR-002) in `tests/unit/render-validation.test.js`
+- [X] T009 [P] [US1] Add snapshot freeze and 010-definition stability tests (FR-006) in `tests/unit/render.test.js`
+- [X] T010 [P] [US1] Add transform command and ordering/no-culling tests (FR-005, FR-006) in `tests/unit/render-math.test.js`
+- [X] T011 [P] [US1] Add extended field error code/field tests (FR-002) in `tests/unit/render-errors.test.js`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Accept and validate extended fields in registration and patch paths in `src/render/RenderManager.js`
-- [ ] T013 [US1] Include extended fields in frozen snapshots and patch results in `src/render/Renderable.js`
-- [ ] T014 [US1] Propagate transform metadata into frame plans and draw commands in `src/render/RenderMath.js` and `src/render/RenderManager.js`
-- [ ] T015 [US1] Apply alpha/scale/rotation per primitive in `src/renderer/Canvas2DRenderer.js` and document command shape in `src/renderer/Renderer.js`
+- [X] T012 [US1] Accept and validate extended fields in registration and patch paths in `src/render/RenderManager.js`
+- [X] T013 [US1] Include extended fields in frozen snapshots and patch results in `src/render/Renderable.js`
+- [X] T014 [US1] Propagate transform metadata into frame plans and draw commands in `src/render/RenderMath.js` and `src/render/RenderManager.js`
+- [X] T015 [US1] Apply alpha/scale/rotation per primitive in `src/renderer/Canvas2DRenderer.js` and document command shape in `src/renderer/Renderer.js`
 
 **Checkpoint**: US1 independently testable; existing renderables keep 010 behavior.
 
@@ -85,16 +85,16 @@ description: "Task list for rendering extensions feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T016 [P] [US2] Add SPRITE validation and invalid frame tests (FR-003) in `tests/unit/render-validation.test.js`
-- [ ] T017 [P] [US2] Add SPRITE snapshot and patch tests (FR-003, FR-004, FR-010) in `tests/unit/render.test.js`
-- [ ] T018 [P] [US2] Add sprite draw command and source-skip tests (FR-003, FR-005) in `tests/integration/render-engine.test.js`
+- [X] T016 [P] [US2] Add SPRITE validation and invalid frame tests (FR-003) in `tests/unit/render-validation.test.js`
+- [X] T017 [P] [US2] Add SPRITE snapshot and patch tests (FR-003, FR-004, FR-010) in `tests/unit/render.test.js`
+- [X] T018 [P] [US2] Add sprite draw command and source-skip tests (FR-003, FR-005) in `tests/integration/render-engine.test.js`
 
 ### Implementation for User Story 2
 
-- [ ] T019 [US2] Implement SPRITE definition validation and snapshot fields in `src/render/RenderValidation.js` and `src/render/Renderable.js`
-- [ ] T020 [US2] Implement `drawSprite` command construction and frame plan eligibility in `src/render/RenderManager.js`
-- [ ] T021 [US2] Implement sprite frame drawing and state restoration in `src/renderer/Canvas2DRenderer.js`
-- [ ] T022 [US2] Record unavailable sprite source as `skippedLastFrame` per 010 contract in `src/render/RenderManager.js`
+- [X] T019 [US2] Implement SPRITE definition validation and snapshot fields in `src/render/RenderValidation.js` and `src/render/Renderable.js`
+- [X] T020 [US2] Implement `drawSprite` command construction and frame plan eligibility in `src/render/RenderManager.js`
+- [X] T021 [US2] Implement sprite frame drawing and state restoration in `src/renderer/Canvas2DRenderer.js`
+- [X] T022 [US2] Record unavailable sprite source as `skippedLastFrame` per 010 contract in `src/render/RenderManager.js`
 
 **Checkpoint**: US2 independently testable; SPRITE integrates with existing ordering and camera rules.
 
@@ -112,14 +112,14 @@ description: "Task list for rendering extensions feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T023 [P] [US3] Add 010-compatibility regression tests (FR-006) in `tests/integration/render-engine.test.js`
-- [ ] T024 [P] [US3] Add public export and zero-dependency import tests (FR-008, FR-009) in `tests/unit/render.test.js`
-- [ ] T025 [P] [US3] Add repeated diagnostics freeze/no-mutation tests (FR-007) in `tests/unit/diagnostics-render.test.js`
+- [X] T023 [P] [US3] Add 010-compatibility regression tests (FR-006) in `tests/integration/render-engine.test.js`
+- [X] T024 [P] [US3] Add public export and zero-dependency import tests (FR-008, FR-009) in `tests/unit/render.test.js`
+- [X] T025 [P] [US3] Add repeated diagnostics freeze/no-mutation tests (FR-007) in `tests/unit/diagnostics-render.test.js`
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] Harden error paths and ensure no diagnostic field expansion beyond documented surfaces in `src/render/RenderManager.js`
-- [ ] T027 [US3] Export `SPRITE` and new documented helpers without removing existing exports in `src/index.js`
+- [X] T026 [US3] Harden error paths and ensure no diagnostic field expansion beyond documented surfaces in `src/render/RenderManager.js`
+- [X] T027 [US3] Export `SPRITE` and new documented helpers without removing existing exports in `src/index.js`
 
 **Checkpoint**: US3 independently testable; compatibility contracts pass.
 
@@ -127,8 +127,8 @@ description: "Task list for rendering extensions feature implementation"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T028 [P] Update extension documentation and demo notes in `README.md`; add ADR at `docs/adr/0013-rendering-extensions.md`
-- [ ] T029 Run full Docker validation and zero-runtime-dependency verification: `docker compose run --rm engine-tests npm test`
+- [X] T028 [P] Update extension documentation and demo notes in `README.md`; add ADR at `docs/adr/0013-rendering-extensions.md`
+- [X] T029 Run full Docker validation and zero-runtime-dependency verification: `docker compose run --rm engine-tests npm test`
 
 ---
 

@@ -37,6 +37,10 @@ export class FakeRenderer {
     this.drawCalls.push({ type: 'text', command });
   }
 
+  drawSprite(command) {
+    this.drawCalls.push({ type: 'sprite', command });
+  }
+
   endFrame() {
     this.endFrameCalls += 1;
   }

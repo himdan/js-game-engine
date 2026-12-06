@@ -23,6 +23,8 @@ export class Renderer {
 
   drawText(_command) {}
 
+  drawSprite(_command) {}
+
   endFrame() {}
 
   dispose() {}

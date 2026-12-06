@@ -46,8 +46,24 @@ export class FakeRenderAssetManager {
     return null;
   }
 
+  getState(target) {
+    const rec = this.resolve(target);
+    if (!rec) throw new Error('unknown asset');
+    return { id: rec.id, name: rec.name, state: rec.state, handle: rec.handle };
+  }
+
+  hasAsset(target) {
+    return this.resolve(target) !== null;
+  }
+
   isDrawableSource(source) {
     const rec = this.resolve(source);
     return rec?.state === 'LOADED';
+  }
+
+  resolveDrawableSource(source) {
+    const rec = this.resolve(source);
+    if (!rec || rec.state !== 'LOADED') return null;
+    return rec.handle;
   }
 }

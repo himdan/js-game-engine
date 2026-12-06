@@ -59,67 +59,118 @@ export class Canvas2DRenderer extends Renderer {
 
   beginFrame(backgroundColor) {
     if (!this.context || !this.surface) return;
+    this.context.save();
+    this.context.setTransform(1, 0, 0, 1, 0, 0);
+    this.context.globalAlpha = 1;
     this.context.fillStyle = backgroundColor;
     this.context.fillRect(0, 0, this.surface.width, this.surface.height);
+    this.context.restore();
+  }
+
+  _withTransform(command, draw) {
+    const ctx = this.context;
+    if (!ctx) return;
+    const opacity = command.opacity ?? 1;
+    const rotation = command.rotation ?? 0;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    if (rotation !== 0) {
+      ctx.translate(command.x, command.y);
+      ctx.rotate(rotation);
+      ctx.translate(-command.x, -command.y);
+    }
+    try {
+      draw(ctx);
+    } finally {
+      ctx.restore();
+    }
   }
 
   drawRectangle(command) {
-    const ctx = this.context;
-    if (!ctx) return;
-    if (command.fill !== null) {
-      ctx.fillStyle = command.fill;
-      ctx.fillRect(command.x, command.y, command.width, command.height);
-    }
-    if (command.stroke !== null) {
-      ctx.strokeStyle = command.stroke;
-      ctx.lineWidth = command.lineWidth;
-      ctx.strokeRect(command.x, command.y, command.width, command.height);
-    }
+    this._withTransform(command, (ctx) => {
+      if (command.fill !== null) {
+        ctx.fillStyle = command.fill;
+        ctx.fillRect(command.x, command.y, command.width, command.height);
+      }
+      if (command.stroke !== null) {
+        ctx.strokeStyle = command.stroke;
+        ctx.lineWidth = command.lineWidth;
+        ctx.strokeRect(command.x, command.y, command.width, command.height);
+      }
+    });
   }
 
   drawCircle(command) {
-    const ctx = this.context;
-    if (!ctx) return;
-    ctx.beginPath();
-    ctx.arc(command.x, command.y, command.radius, 0, Math.PI * 2);
-    if (command.fill !== null) {
-      ctx.fillStyle = command.fill;
-      ctx.fill();
-    }
-    if (command.stroke !== null) {
-      ctx.strokeStyle = command.stroke;
-      ctx.lineWidth = command.lineWidth;
-      ctx.stroke();
-    }
+    this._withTransform(command, (ctx) => {
+      ctx.beginPath();
+      ctx.arc(command.x, command.y, command.radius, 0, Math.PI * 2);
+      if (command.fill !== null) {
+        ctx.fillStyle = command.fill;
+        ctx.fill();
+      }
+      if (command.stroke !== null) {
+        ctx.strokeStyle = command.stroke;
+        ctx.lineWidth = command.lineWidth;
+        ctx.stroke();
+      }
+    });
+  }
+
+  _resolveImage(command) {
+    const source = command.source;
+    return source && typeof source === 'object' ? (source.image ?? source.element ?? source.bitmap ?? source) : source;
   }
 
   drawImage(command) {
-    const ctx = this.context;
-    if (!ctx) return;
-    const source = command.source;
-    const image = source && typeof source === 'object' && (source.image ?? source.element ?? source.bitmap ?? source);
-    try {
-      ctx.drawImage(image, command.x, command.y, command.width, command.height);
-    } catch (error) {
-      throw new RenderError(RENDER_ERROR_CODES.BACKEND_FAILURE, 'Failed to draw image', {
-        phase: 'render',
-        details: { message: error?.message ?? String(error) }
-      });
-    }
+    this._withTransform(command, (ctx) => {
+      const image = this._resolveImage(command);
+      try {
+        ctx.drawImage(image, command.x, command.y, command.width, command.height);
+      } catch (error) {
+        throw new RenderError(RENDER_ERROR_CODES.BACKEND_FAILURE, 'Failed to draw image', {
+          phase: 'render',
+          details: { message: error?.message ?? String(error) }
+        });
+      }
+    });
+  }
+
+  drawSprite(command) {
+    this._withTransform(command, (ctx) => {
+      const image = this._resolveImage(command);
+      try {
+        ctx.drawImage(
+          image,
+          command.frameX,
+          command.frameY,
+          command.frameWidth,
+          command.frameHeight,
+          command.x,
+          command.y,
+          command.width,
+          command.height
+        );
+      } catch (error) {
+        throw new RenderError(RENDER_ERROR_CODES.BACKEND_FAILURE, 'Failed to draw sprite', {
+          phase: 'render',
+          details: { message: error?.message ?? String(error) }
+        });
+      }
+    });
   }
 
   drawText(command) {
-    const ctx = this.context;
-    if (!ctx) return;
-    ctx.font = command.font;
-    ctx.fillStyle = command.color;
-    ctx.textAlign = command.align;
-    ctx.textBaseline = command.baseline;
-    if (command.maxWidth == null) {
-      ctx.fillText(command.text, command.x, command.y);
-    } else {
-      ctx.fillText(command.text, command.x, command.y, command.maxWidth);
-    }
+    this._withTransform(command, (ctx) => {
+      ctx.font = command.font;
+      ctx.fillStyle = command.color;
+      ctx.textAlign = command.align;
+      ctx.textBaseline = command.baseline;
+      if (command.maxWidth == null) {
+        ctx.fillText(command.text, command.x, command.y);
+      } else {
+        ctx.fillText(command.text, command.x, command.y, command.maxWidth);
+      }
+    });
   }
 
   endFrame() {}

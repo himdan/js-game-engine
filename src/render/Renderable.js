@@ -38,7 +38,20 @@ export function snapshotRenderable(record, manager = null) {
     base.align = record.align;
     base.baseline = record.baseline;
     base.maxWidth = record.maxWidth;
+  } else if (record.type === RenderableType.SPRITE) {
+    base.width = record.width;
+    base.height = record.height;
+    base.source = record.source;
+    base.frameX = record.frameX;
+    base.frameY = record.frameY;
+    base.frameWidth = record.frameWidth;
+    base.frameHeight = record.frameHeight;
   }
+
+  base.opacity = record.opacity;
+  base.scaleX = record.scaleX;
+  base.scaleY = record.scaleY;
+  base.rotation = record.rotation;
 
   if (manager !== null) {
     Object.defineProperty(base, RENDERABLE_HANDLE, {

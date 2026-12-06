@@ -14,7 +14,8 @@ export const RenderableType = Object.freeze({
   RECTANGLE: 'RECTANGLE',
   CIRCLE: 'CIRCLE',
   IMAGE: 'IMAGE',
-  TEXT: 'TEXT'
+  TEXT: 'TEXT',
+  SPRITE: 'SPRITE'
 });
 
 export const SHAPE_DEFAULTS = Object.freeze({
@@ -40,3 +41,10 @@ export const TEXT_BASELINES = Object.freeze([
   'ideographic',
   'bottom'
 ]);
+
+export const RENDERABLE_DEFAULTS = Object.freeze({
+  opacity: 1,
+  scaleX: 1,
+  scaleY: 1,
+  rotation: 0
+});

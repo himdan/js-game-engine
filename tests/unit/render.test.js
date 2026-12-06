@@ -96,3 +96,15 @@ test('invalid resize is rejected atomically', async () => {
   assert.equal(surface.width, 100);
   assert.equal(surface.height, 50);
 });
+
+test('Canvas2DRenderer applies opacity and draws sprite frames', async () => {
+  const surface = new FakeRenderingSurface();
+  const renderer = new Canvas2DRenderer();
+  await renderer.initialize(surface, { width: 100, height: 50 });
+  renderer.beginFrame('#000');
+  renderer.drawRectangle({ x: 1, y: 2, width: 3, height: 4, fill: '#f00', stroke: null, lineWidth: 1, opacity: 0.5, rotation: 0 });
+  renderer.drawSprite({ x: 10, y: 10, width: 16, height: 16, source: { image: {} }, frameX: 1, frameY: 2, frameWidth: 3, frameHeight: 4, opacity: 0.25, rotation: 0 });
+  assert.equal(surface.fillRectCalls.at(-1).globalAlpha, 0.5);
+  assert.equal(surface.imageCalls.at(-1).globalAlpha, 0.25);
+  assert.deepEqual(surface.imageCalls.at(-1).args.slice(1), [1, 2, 3, 4, 10, 10, 16, 16]);
+});

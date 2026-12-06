@@ -34,7 +34,19 @@ test('WORLD renderables use 006 projection and identity fallback without active 
   const renderer = new FakeRenderer();
   manager.register({ owner: makeRenderOwner(), type: 'RECTANGLE', x: 10, y: 20, width: 4, height: 6, space: 'WORLD' });
   manager.renderFrame(renderer);
-  assert.deepEqual({ x: renderer.drawCalls[0].command.x, y: renderer.drawCalls[0].command.y, width: renderer.drawCalls[0].command.width, height: renderer.drawCalls[0].command.height }, { x: 10, y: 20, width: 4, height: 6 });
+  assert.deepEqual(
+    {
+      x: renderer.drawCalls[0].command.x,
+      y: renderer.drawCalls[0].command.y,
+      width: renderer.drawCalls[0].command.width,
+      height: renderer.drawCalls[0].command.height,
+      opacity: renderer.drawCalls[0].command.opacity,
+      scaleX: renderer.drawCalls[0].command.scaleX,
+      scaleY: renderer.drawCalls[0].command.scaleY,
+      rotation: renderer.drawCalls[0].command.rotation
+    },
+    { x: 10, y: 20, width: 4, height: 6, opacity: 1, scaleX: 1, scaleY: 1, rotation: 0 }
+  );
 
   const camera = new FakeRenderCameraManager();
   camera.setActiveCameraState({ position: { x: 5, y: -2 }, rotation: Math.PI / 2, zoom: 2, viewport: { width: 100, height: 80 } });

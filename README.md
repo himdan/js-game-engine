@@ -493,8 +493,9 @@ docker compose run --rm engine-tests node --test tests/integration/physics-soak.
 Rendering is optional and additive. Attach one `RenderManager` before `initialize()`, then register
 frozen, manager-owned renderables. Each frame draws eligible renderables with a deterministic
 `layer`/`zIndex`/registration order between scene `onRender` and the engine render hook. Renderables
-use `WORLD` camera projection or fixed `SCREEN` coordinates; valid but unavailable `IMAGE` sources
-are skipped at draw time. `engine.info` remains unchanged.
+use `WORLD` camera projection or fixed `SCREEN` coordinates; valid but unavailable `IMAGE`/`SPRITE`
+sources are skipped at draw time. Renderables support additive `opacity`, `scaleX`, `scaleY`, and
+`rotation`, and `SPRITE` adds frame sub-rectangle fields. `engine.info` remains unchanged.
 
 ```javascript
 import {
@@ -522,9 +523,24 @@ const box = render.register({
   stroke: '#bfdbfe',
   lineWidth: 2,
   layer: 0,
-  zIndex: 1
+  zIndex: 1,
+  opacity: 0.9,
+  rotation: Math.PI / 12
 });
-render.update(box, { x: 40 }); // new frozen snapshot; invalid patches reject atomically
+render.register({
+  owner: { kind: 'demo' },
+  type: RenderableType.SPRITE,
+  x: 100,
+  y: 20,
+  width: 32,
+  height: 32,
+  source: 'spritesheet',
+  frameX: 0,
+  frameY: 0,
+  frameWidth: 16,
+  frameHeight: 16
+});
+render.update(box, { x: 40, scaleX: 1.5 }); // new frozen snapshot; invalid patches reject atomically
 console.log(render.getState(box), render.diagnostics);
 engine.resize(640, 360); // finite positive dimensions only
 engine.start();

@@ -3,6 +3,7 @@ import { RENDERABLE_HANDLE } from './Renderable.js';
 import {
   RenderSpace,
   RenderableType,
+  RENDERABLE_DEFAULTS,
   SHAPE_DEFAULTS,
   TEXT_ALIGNS,
   TEXT_BASELINES,
@@ -101,6 +102,39 @@ function validateTrimmedString(value, field, phase, { allowNull = false, allowEm
   return trimmed;
 }
 
+function validateOpacity(value, field, phase) {
+  const num = validateFinite(value, field, phase);
+  if (num < 0 || num > 1) {
+    throw error(RENDER_ERROR_CODES.INVALID_RENDERABLE_VALUE, `${field} must be a finite number between 0 and 1`, phase, field, { valueKind: valueKind(value), value });
+  }
+  return num;
+}
+
+function validateScale(value, field, phase) {
+  return validatePositive(value, field, phase);
+}
+
+function validateRotation(value, field, phase) {
+  return validateFinite(value, field, phase);
+}
+
+function validateFrameOrigin(value, field, phase) {
+  const num = validateFinite(value, field, phase);
+  if (num < 0) {
+    throw error(RENDER_ERROR_CODES.INVALID_RENDERABLE_VALUE, `${field} must be a finite number greater than or equal to zero`, phase, field, { valueKind: valueKind(value), value });
+  }
+  return num;
+}
+
+function validateCommonExtended(definition, phase) {
+  return {
+    opacity: definition.opacity === undefined ? RENDERABLE_DEFAULTS.opacity : validateOpacity(definition.opacity, 'opacity', phase),
+    scaleX: definition.scaleX === undefined ? RENDERABLE_DEFAULTS.scaleX : validateScale(definition.scaleX, 'scaleX', phase),
+    scaleY: definition.scaleY === undefined ? RENDERABLE_DEFAULTS.scaleY : validateScale(definition.scaleY, 'scaleY', phase),
+    rotation: definition.rotation === undefined ? RENDERABLE_DEFAULTS.rotation : validateRotation(definition.rotation, 'rotation', phase)
+  };
+}
+
 export function validateName(name, phase = 'register') {
   if (!isNonEmptyString(name)) {
     throw error(RENDER_ERROR_CODES.INVALID_RENDERABLE_VALUE, 'name must be a non-empty string', phase, 'name', { valueKind: valueKind(name) });
@@ -166,13 +200,14 @@ export function validateDefinition(definition, phase = 'register') {
   if (!isPlainObject(definition)) {
     throw error(RENDER_ERROR_CODES.INVALID_RENDERABLE, 'Renderable definition must be a plain object', phase, 'definition', { valueKind: valueKind(definition) });
   }
-  const allowedCommon = new Set(['name', 'owner', 'type', 'space', 'layer', 'zIndex', 'visible', 'x', 'y']);
+  const allowedCommon = new Set(['name', 'owner', 'type', 'space', 'layer', 'zIndex', 'visible', 'x', 'y', 'opacity', 'scaleX', 'scaleY', 'rotation']);
   const type = validateEnum(definition.type, RenderableType, 'type', phase);
   const allowed = new Set(allowedCommon);
   if (type === RenderableType.RECTANGLE) ['width', 'height', 'fill', 'stroke', 'lineWidth'].forEach((k) => allowed.add(k));
   if (type === RenderableType.CIRCLE) ['radius', 'fill', 'stroke', 'lineWidth'].forEach((k) => allowed.add(k));
   if (type === RenderableType.IMAGE) ['width', 'height', 'source'].forEach((k) => allowed.add(k));
   if (type === RenderableType.TEXT) ['text', 'font', 'color', 'align', 'baseline', 'maxWidth'].forEach((k) => allowed.add(k));
+  if (type === RenderableType.SPRITE) ['width', 'height', 'source', 'frameX', 'frameY', 'frameWidth', 'frameHeight'].forEach((k) => allowed.add(k));
   for (const key of Object.keys(definition)) {
     if (!allowed.has(key)) {
       throw error(RENDER_ERROR_CODES.INVALID_RENDERABLE, `Unknown renderable field "${key}"`, phase, key, { key });
@@ -188,16 +223,23 @@ export function validateDefinition(definition, phase = 'register') {
     zIndex: definition.zIndex === undefined ? 0 : validateFinite(definition.zIndex, 'zIndex', phase),
     visible: definition.visible === undefined ? true : validateBoolean(definition.visible, 'visible', phase),
     x: validateFinite(definition.x, 'x', phase),
-    y: validateFinite(definition.y, 'y', phase)
+    y: validateFinite(definition.y, 'y', phase),
+    ...validateCommonExtended(definition, phase)
   };
 
-  if (type === RenderableType.RECTANGLE || type === RenderableType.IMAGE) {
+  if (type === RenderableType.RECTANGLE || type === RenderableType.IMAGE || type === RenderableType.SPRITE) {
     out.width = validatePositive(definition.width, 'width', phase);
     out.height = validatePositive(definition.height, 'height', phase);
   }
   if (type === RenderableType.CIRCLE) out.radius = validatePositive(definition.radius, 'radius', phase);
   if (type === RenderableType.TEXT) out.text = typeof definition.text === 'string' ? definition.text : (() => { throw error(RENDER_ERROR_CODES.INVALID_RENDERABLE_VALUE, 'text must be a string', phase, 'text', { valueKind: valueKind(definition.text) }); })();
-  if (type === RenderableType.IMAGE) out.source = normalizeImageSource(definition.source, phase);
+  if (type === RenderableType.IMAGE || type === RenderableType.SPRITE) out.source = normalizeImageSource(definition.source, phase);
+  if (type === RenderableType.SPRITE) {
+    out.frameX = validateFrameOrigin(definition.frameX, 'frameX', phase);
+    out.frameY = validateFrameOrigin(definition.frameY, 'frameY', phase);
+    out.frameWidth = validatePositive(definition.frameWidth, 'frameWidth', phase);
+    out.frameHeight = validatePositive(definition.frameHeight, 'frameHeight', phase);
+  }
   if (type === RenderableType.RECTANGLE || type === RenderableType.CIRCLE) validateShapeStyle(definition, phase, out);
   if (type === RenderableType.TEXT) validateTextStyle(definition, phase, out);
   return out;
@@ -207,11 +249,12 @@ export function validatePatch(patch, currentType, phase = 'update') {
   if (!isPlainObject(patch)) {
     throw error(RENDER_ERROR_CODES.INVALID_RENDERABLE, 'Patch must be a plain object', phase, 'patch', { valueKind: valueKind(patch) });
   }
-  const mutable = new Set(['space', 'layer', 'zIndex', 'visible', 'x', 'y']);
+  const mutable = new Set(['space', 'layer', 'zIndex', 'visible', 'x', 'y', 'opacity', 'scaleX', 'scaleY', 'rotation']);
   if (currentType === RenderableType.RECTANGLE) ['width', 'height', 'fill', 'stroke', 'lineWidth'].forEach((k) => mutable.add(k));
   if (currentType === RenderableType.CIRCLE) ['radius', 'fill', 'stroke', 'lineWidth'].forEach((k) => mutable.add(k));
   if (currentType === RenderableType.IMAGE) ['width', 'height', 'source'].forEach((k) => mutable.add(k));
   if (currentType === RenderableType.TEXT) ['text', 'font', 'color', 'align', 'baseline', 'maxWidth'].forEach((k) => mutable.add(k));
+  if (currentType === RenderableType.SPRITE) ['width', 'height', 'source', 'frameX', 'frameY', 'frameWidth', 'frameHeight'].forEach((k) => mutable.add(k));
   const immutable = new Set(['id', 'name', 'owner', 'type']);
   const out = {};
   const keys = Object.keys(patch);
@@ -250,6 +293,14 @@ export function validatePatch(patch, currentType, phase = 'update') {
         if (!TEXT_BASELINES.includes(value)) throw error(RENDER_ERROR_CODES.INVALID_RENDERABLE_VALUE, 'baseline must be a valid text baseline value', phase, 'baseline', { value, allowed: TEXT_BASELINES });
         out.baseline = value; break;
       case 'maxWidth': out.maxWidth = value === null ? null : validatePositive(value, 'maxWidth', phase); break;
+      case 'opacity': out.opacity = validateOpacity(value, 'opacity', phase); break;
+      case 'scaleX': out.scaleX = validateScale(value, 'scaleX', phase); break;
+      case 'scaleY': out.scaleY = validateScale(value, 'scaleY', phase); break;
+      case 'rotation': out.rotation = validateRotation(value, 'rotation', phase); break;
+      case 'frameX': out.frameX = validateFrameOrigin(value, 'frameX', phase); break;
+      case 'frameY': out.frameY = validateFrameOrigin(value, 'frameY', phase); break;
+      case 'frameWidth': out.frameWidth = validatePositive(value, 'frameWidth', phase); break;
+      case 'frameHeight': out.frameHeight = validatePositive(value, 'frameHeight', phase); break;
       default:
         throw error(RENDER_ERROR_CODES.INVALID_PATCH_FIELD, `Patch field "${key}" is unknown or immutable`, phase, key, { key });
     }

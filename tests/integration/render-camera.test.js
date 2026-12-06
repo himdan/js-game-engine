@@ -31,7 +31,18 @@ test('WORLD renderables fall back to identity when no active camera', () => {
   manager.setCameraManager(new FakeRenderCameraManager());
   manager.register({ owner: makeRenderOwner(), type: 'CIRCLE', x: 3, y: 4, radius: 2, space: 'WORLD' });
   manager.renderFrame(renderer);
-  assert.deepEqual({ x: renderer.drawCalls[0].command.x, y: renderer.drawCalls[0].command.y, radius: renderer.drawCalls[0].command.radius }, { x: 3, y: 4, radius: 2 });
+  assert.deepEqual(
+    {
+      x: renderer.drawCalls[0].command.x,
+      y: renderer.drawCalls[0].command.y,
+      radius: renderer.drawCalls[0].command.radius,
+      opacity: renderer.drawCalls[0].command.opacity,
+      scaleX: renderer.drawCalls[0].command.scaleX,
+      scaleY: renderer.drawCalls[0].command.scaleY,
+      rotation: renderer.drawCalls[0].command.rotation
+    },
+    { x: 3, y: 4, radius: 2, opacity: 1, scaleX: 1, scaleY: 1, rotation: 0 }
+  );
 });
 
 test('RenderManager resolves real CameraManager active camera state', () => {

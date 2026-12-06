@@ -215,11 +215,15 @@ export class RenderManager {
     let skipped = 0;
     try {
       for (const record of records) {
-        if (record.type === RenderableType.IMAGE && !this._isImageSourceDrawable(record.source)) {
-          skipped += 1;
-          continue;
+        let command = buildDrawCommand(record, cameraState);
+        if (record.type === RenderableType.IMAGE || record.type === RenderableType.SPRITE) {
+          const resolved = this._resolveImageSource(record.source);
+          if (!resolved) {
+            skipped += 1;
+            continue;
+          }
+          command = Object.freeze({ ...command, source: resolved });
         }
-        const command = buildDrawCommand(record, cameraState);
         this._drawCommand(renderer, command);
         drawn += 1;
       }
@@ -241,6 +245,7 @@ export class RenderManager {
       case 'circle': renderer.drawCircle?.(command); break;
       case 'image': renderer.drawImage?.(command); break;
       case 'text': renderer.drawText?.(command); break;
+      case 'sprite': renderer.drawSprite?.(command); break;
       default: throw renderError(RENDER_ERROR_CODES.BACKEND_FAILURE, `Unknown command kind ${String(command.kind)}`, 'render');
     }
   }
@@ -265,33 +270,28 @@ export class RenderManager {
     return null;
   }
 
-  _isImageSourceDrawable(source) {
+  _resolveImageSource(source) {
     const manager = this._assetManager;
-    if (!manager) return false;
-    if (typeof manager.isDrawableSource === 'function') return manager.isDrawableSource(source);
-    // attempt to resolve handle/id/name
-    if (source && typeof source === 'object') {
-      if (typeof manager.isAssetDrawable === 'function') return manager.isAssetDrawable(source);
-      if (typeof manager.hasAsset === 'function' && typeof manager.getState === 'function') {
-        try {
-          if (!manager.hasAsset(source)) return false;
-          const s = manager.getState(source);
-          return s?.state === 'LOADED';
-        } catch { return false; }
-      }
-      return false;
+    if (!manager) return null;
+    if (typeof manager.resolveDrawableSource === 'function') {
+      try { return manager.resolveDrawableSource(source) ?? null; } catch { return null; }
     }
-    if (Number.isInteger(source) && source > 0) {
-      if (typeof manager.getState === 'function') {
-        try { const s = manager.getState(source); return s?.state === 'LOADED'; } catch { return false; }
+    let state = null;
+    try {
+      if (source && typeof source === 'object') {
+        if (typeof manager.isAssetDrawable === 'function' && !manager.isAssetDrawable(source)) return null;
+        if (typeof manager.hasAsset === 'function' && !manager.hasAsset(source)) return null;
+        if (typeof manager.getState === 'function') state = manager.getState(source);
+      } else if (Number.isInteger(source) && source > 0) {
+        if (typeof manager.getState === 'function') state = manager.getState(source);
+      } else if (typeof source === 'string') {
+        if (typeof manager.getState === 'function') state = manager.getState(source.trim());
       }
+    } catch {
+      return null;
     }
-    if (typeof source === 'string') {
-      if (typeof manager.getState === 'function') {
-        try { const s = manager.getState(source.trim()); return s?.state === 'LOADED'; } catch { return false; }
-      }
-    }
-    return false;
+    if (!state || state.state !== 'LOADED') return null;
+    return state.handle ?? state.asset ?? state.source ?? state.resource ?? null;
   }
 
   _resolveTarget(target, phase) {
