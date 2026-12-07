@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MVP Game</title>
+    <style>
+      body { font: 16px/1.4 system-ui, sans-serif; margin: 2rem; background: #111827; color: #e5e7eb; }
+      canvas { border: 1px solid #374151; display: block; margin: 1rem 0; background: #0b1220; }
+      .row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.5rem 0; }
+      button { padding: 0.45rem 0.8rem; }
+      code { color: #9bd1ff; }
+      #status { white-space: pre-wrap; background: #161b26; padding: 0.75rem; border: 1px solid #374151; }
+    </style>
+  </head>
+  <body>
+    <h1>MVP Game (Public Engine APIs)</h1>
+    <p>Move with <code>Arrow keys</code> / <code>WASD</code>. Pause: <code>Escape</code>/<code>P</code>. Restart: <code>R</code>. Collect the yellow pickup.</p>
+    <canvas id="game" width="320" height="180"></canvas>
+    <div class="row">
+      <button id="pause" type="button">Pause/Resume</button>
+      <button id="restart" type="button">Restart</button>
+    </div>
+    <div id="status">Loading...</div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

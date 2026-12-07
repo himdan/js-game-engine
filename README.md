@@ -672,6 +672,9 @@ The high-level roadmap is maintained in [`roadmap.md`](roadmap.md). It includes 
 - [ADR-0012 Event System](docs/adr/0012-event-system.md)
 - [ADR-0013 Rendering Extensions](docs/adr/0013-rendering-extensions.md)
 - [ADR-0014 Entity Activation](docs/adr/0014-entity-activation.md)
+- [ADR-0015 Physics Extensions](docs/adr/0015-physics-extensions.md)
+- [ADR-0016 Asset Loaders](docs/adr/0016-asset-loaders.md)
+- [ADR-0017 MVP Game](docs/adr/0017-mvp-game.md)
 
 ## Quality Gates
 
