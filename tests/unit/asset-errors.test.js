@@ -161,3 +161,29 @@ test('manager disposal and invalid lifecycle transitions record stable rejection
   });
   assertRecordedRejection(manager, 'lifecycle', transitionError, 0);
 });
+
+import { AssetLoaderManager, LoaderKind } from '../../src/index.js';
+import { imageLoader } from '../../src/asset/loaders/image.js';
+
+test('016 loader errors expose stable code/phase/field and invalid key rejects atomically', () => {
+  const m = new AssetLoaderManager({ capabilities: {} });
+  assert.throws(() => m.load('  ', {}, LoaderKind.IMAGE), (e) => {
+    assert.equal(e.name, 'AssetError');
+    assert.equal(e.code, ASSET_ERROR_CODES.INVALID_KEY);
+    assert.equal(e.phase, 'load');
+    assert.equal(e.field, 'key');
+    assert.ok(Object.isFrozen(e.details));
+    return true;
+  });
+  assert.equal(m.diagnostics.cacheSize, 0);
+  assert.equal(m.diagnostics.lastFailure.code, ASSET_ERROR_CODES.INVALID_KEY);
+
+  m.registerAdapter(LoaderKind.IMAGE, imageLoader);
+  assert.throws(() => m.setCapabilities(null), (e) => e.code === ASSET_ERROR_CODES.INVALID_ADAPTER && e.phase === 'setCapabilities');
+});
+
+test('016 disposed loader manager rejects mutations', () => {
+  const m = new AssetLoaderManager({ capabilities: {} });
+  m.dispose();
+  assert.throws(() => m.registerAdapter(LoaderKind.IMAGE, imageLoader), (e) => e.code === ASSET_ERROR_CODES.MANAGER_DISPOSED);
+});

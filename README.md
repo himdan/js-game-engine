@@ -689,6 +689,13 @@ docker compose run --rm engine-tests npm test
 docker compose run --rm engine-tests npm run build
 ```
 
+## Asset Loaders (016)
+
+`AssetLoaderManager` adds additive image/audio-descriptor/JSON loader adapters over the 007
+asset handle/state machine. Core loaders use only injected platform capabilities (no DOM/network
+APIs), support manager-scoped cache/in-flight dedupe, dependency registration with atomic
+cycle/missing rejection, and frozen progress/diagnostics snapshots. `engine.info` remains unchanged.
+
 ## Physics Extensions (015)
 
 015 extends the 008/009 physics subsystem additively:

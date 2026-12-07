@@ -233,3 +233,33 @@ test('engine without an attached asset manager behaves as before', async () => {
   assert.deepEqual(Object.keys(engine.info), infoKeys);
   assert.equal(engine.assets, null);
 });
+
+import { AssetLoaderManager, LoaderKind } from '../../src/index.js';
+import { imageLoader } from '../../src/asset/loaders/image.js';
+import { createFakeCapabilities } from '../fakes/asset-capabilities.js';
+
+test('016 loader manager loads via injected capabilities (additive, no engine.info pollution)', async () => {
+  const fake = createFakeCapabilities();
+  const m = new AssetLoaderManager({ capabilities: fake.capabilities });
+  m.registerAdapter(LoaderKind.IMAGE, imageLoader);
+  const handle = m.load('hero', { url: '/hero.png' }, LoaderKind.IMAGE);
+  await m.whenLoaded('hero');
+  const state = m.getState('hero');
+  assert.equal(state.handle, handle);
+  assert.equal(state.state, 'LOADED');
+  assert.equal(m.diagnostics.cacheSize, 1);
+  assert.deepEqual([...m.diagnostics.adapterKinds], ['image']);
+
+  const engine = new Engine({ canvas: '#game' }, {
+    document: new FakeDocument({ elements: new Map([['#game', new FakeRenderingSurface()]]) }),
+    clock: new FakeClock(0),
+    scheduler: new FakeFrameScheduler(),
+    renderer: new FakeRenderer(),
+    logger: { debug() {} }
+  });
+  const keys = Object.keys(engine.info);
+  assert.ok(keys.includes('state'));
+  assert.equal('adapterKinds' in engine.info, false);
+  assert.equal('cacheSize' in engine.info, false);
+  assert.equal('progressSummary' in engine.info, false);
+});

@@ -47,4 +47,46 @@ export class AssetDiagnostics {
       lastFailure: manager._lastFailure
     });
   }
+
+  // 016 loader diagnostics (additive, separate shape)
+  static loaderOperation(input) {
+    return Object.freeze({
+      sequence: input.sequence,
+      operation: input.operation,
+      key: input.key ?? null,
+      outcome: input.outcome,
+      code: input.code ?? null,
+      phase: input.phase ?? null,
+      field: input.field ?? null
+    });
+  }
+
+  static loaderFailure(input) {
+    return Object.freeze({
+      code: input.code,
+      message: input.message,
+      phase: input.phase,
+      field: input.field ?? null,
+      key: input.key ?? null
+    });
+  }
+
+  static loaderSnapshot(input) {
+    const lastOperation = input.lastOperation ? AssetDiagnostics.loaderOperation({ ...input.lastOperation }) : null;
+    const lastFailure = input.lastFailure ? AssetDiagnostics.loaderFailure({ ...input.lastFailure }) : null;
+    const progress = input.progressSummary ?? { queued: 0, inFlight: 0, loaded: 0, failed: 0 };
+    return Object.freeze({
+      state: input.state,
+      adapterKinds: Object.freeze([...(input.adapterKinds ?? [])]),
+      cacheSize: input.cacheSize ?? 0,
+      progressSummary: Object.freeze({
+        queued: progress.queued ?? 0,
+        inFlight: progress.inFlight ?? 0,
+        loaded: progress.loaded ?? 0,
+        failed: progress.failed ?? 0
+      }),
+      lastOperation,
+      lastFailure
+    });
+  }
 }

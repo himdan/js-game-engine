@@ -11,3 +11,17 @@ export const AssetManagerState = Object.freeze({
   SUSPENDED: 'SUSPENDED',
   DISPOSED: 'DISPOSED'
 });
+
+export const LoaderKind = Object.freeze({
+  IMAGE: 'image',
+  AUDIO_DESCRIPTOR: 'audio-descriptor',
+  JSON: 'json'
+});
+
+export const LOADER_KINDS = Object.freeze(Object.values(LoaderKind));
+
+export const DEFAULT_CACHE_POLICY = Object.freeze({
+  scope: 'manager',
+  dedupeInFlight: true,
+  dedupeLoaded: true
+});
