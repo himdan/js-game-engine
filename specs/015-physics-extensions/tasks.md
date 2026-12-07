@@ -26,8 +26,8 @@ description: "Task list for physics extensions feature implementation"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Verify spec/plan/research/data-model/contracts/quickstart alignment on integration formula, defaults, masks, trigger semantics, event flow, and 008/009 compatibility in `specs/015-physics-extensions/`
-- [ ] T002 [P] Run baseline 008/009 physics tests in Docker: `docker compose run --rm engine-tests node --test tests/unit/physics.test.js tests/integration/physics-engine.test.js`
+- [x] T001 Verify spec/plan/research/data-model/contracts/quickstart alignment on integration formula, defaults, masks, trigger semantics, event flow, and 008/009 compatibility in `specs/015-physics-extensions/`
+- [x] T002 [P] Run baseline 008/009 physics tests in Docker: `docker compose run --rm engine-tests node --test tests/unit/physics.test.js tests/integration/physics-engine.test.js`
 
 ---
 
@@ -35,12 +35,12 @@ description: "Task list for physics extensions feature implementation"
 
 **⚠️ CRITICAL**: Complete before user story work.
 
-- [ ] T003 Add physics defaults, gravity config, and layer constants in `src/physics/config.js`
-- [ ] T004 [P] Create `PhysicsError` and `PHYSICS_ERROR_CODES` per `contracts/errors.md` in `src/errors/PhysicsError.js`
-- [ ] T005 [P] Extend body records/snapshots with extended fields in `src/physics/PhysicsBody.js`
-- [ ] T006 [P] Add delta/config/layer validation and unsupported-feature rejection in `src/physics/PhysicsValidation.js`
-- [ ] T007 [P] Create frozen diagnostics builder and deterministic physics fixtures in `src/physics/PhysicsDiagnostics.js` and `tests/fakes/physics-fixtures.js`
-- [ ] T008 Additive public exports in `src/index.js`
+- [x] T003 Add physics defaults, gravity config, and layer constants in `src/physics/config.js`
+- [x] T004 [P] Create `PhysicsError` and `PHYSICS_ERROR_CODES` per `contracts/errors.md` in `src/errors/PhysicsError.js`
+- [x] T005 [P] Extend body records/snapshots with extended fields in `src/physics/PhysicsBody.js`
+- [x] T006 [P] Add delta/config/layer validation and unsupported-feature rejection in `src/physics/PhysicsValidation.js`
+- [x] T007 [P] Create frozen diagnostics builder and deterministic physics fixtures in `src/physics/PhysicsDiagnostics.js` and `tests/fakes/physics-fixtures.js`
+- [x] T008 Additive public exports in `src/index.js`
 
 **Checkpoint**: Foundation ready; user story implementation can begin.
 
@@ -58,16 +58,16 @@ description: "Task list for physics extensions feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T009 [P] [US1] Add acceleration/gravity/friction integration tests (FR-001, FR-002) in `tests/unit/physics-extensions.test.js`
-- [ ] T010 [P] [US1] Add default-step compatibility tests against 008/009 baseline (FR-003) in `tests/unit/physics.test.js`
-- [ ] T011 [P] [US1] Add invalid delta/config atomic rejection tests (FR-009) in `tests/unit/physics-errors.test.js`
+- [x] T009 [P] [US1] Add acceleration/gravity/friction integration tests (FR-001, FR-002) in `tests/unit/physics-extensions.test.js`
+- [x] T010 [P] [US1] Add default-step compatibility tests against 008/009 baseline (FR-003) in `tests/unit/physics.test.js`
+- [x] T011 [P] [US1] Add invalid delta/config atomic rejection tests (FR-009) in `tests/unit/physics-errors.test.js`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implement effective acceleration and damping in `src/physics/PhysicsMath.js`
-- [ ] T013 [US1] Wire extended config into `step(delta)` while preserving existing steps in `src/physics/PhysicsManager.js`
-- [ ] T014 [US1] Record step diagnostics with last delta and step count in `src/physics/PhysicsManager.js`
-- [ ] T015 [US1] Export extended physics config helpers in `src/index.js`
+- [x] T012 [US1] Implement effective acceleration and damping in `src/physics/PhysicsMath.js`
+- [x] T013 [US1] Wire extended config into `step(delta)` while preserving existing steps in `src/physics/PhysicsManager.js`
+- [x] T014 [US1] Record step diagnostics with last delta and step count in `src/physics/PhysicsManager.js`
+- [x] T015 [US1] Export extended physics config helpers in `src/index.js`
 
 **Checkpoint**: US1 independently testable; stepping is deterministic and compatible.
 
@@ -85,17 +85,17 @@ description: "Task list for physics extensions feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T016 [P] [US2] Add point boundary and frozen result tests (FR-004) in `tests/unit/physics-extensions.test.js`
-- [ ] T017 [P] [US2] Add layer/mask symmetric filtering tests (FR-005) in `tests/unit/physics-extensions.test.js`
-- [ ] T018 [P] [US2] Add trigger overlap/no-response tests (FR-006) in `tests/unit/physics-extensions.test.js`
-- [ ] T019 [P] [US2] Add unsupported polygon/CCD field rejection tests (FR-011) in `tests/unit/physics-errors.test.js`
+- [x] T016 [P] [US2] Add point boundary and frozen result tests (FR-004) in `tests/unit/physics-extensions.test.js`
+- [x] T017 [P] [US2] Add layer/mask symmetric filtering tests (FR-005) in `tests/unit/physics-extensions.test.js`
+- [x] T018 [P] [US2] Add trigger overlap/no-response tests (FR-006) in `tests/unit/physics-extensions.test.js`
+- [x] T019 [P] [US2] Add unsupported polygon/CCD field rejection tests (FR-011) in `tests/unit/physics-errors.test.js`
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] Implement point-in-rectangle/circle checks with inclusive boundary in `src/physics/PhysicsMath.js`
-- [ ] T021 [US2] Implement symmetric layer/mask pair filtering in `src/physics/CollisionDetector.js`
-- [ ] T022 [US2] Implement trigger observation reporting without response in `src/physics/CollisionDetector.js`
-- [ ] T023 [US2] Reject unsupported polygon/partitioning/CCD fields atomically in `src/physics/PhysicsValidation.js`
+- [x] T020 [US2] Implement point-in-rectangle/circle checks with inclusive boundary in `src/physics/PhysicsMath.js`
+- [x] T021 [US2] Implement symmetric layer/mask pair filtering in `src/physics/CollisionDetector.js`
+- [x] T022 [US2] Implement trigger observation reporting without response in `src/physics/CollisionDetector.js`
+- [x] T023 [US2] Reject unsupported polygon/partitioning/CCD fields atomically in `src/physics/PhysicsValidation.js`
 
 **Checkpoint**: US2 independently testable; queries and triggers work deterministically.
 
@@ -113,15 +113,15 @@ description: "Task list for physics extensions feature implementation"
 
 > Write these tests first and confirm they fail before implementation.
 
-- [ ] T024 [P] [US3] Add collision/trigger event publication tests with fake 012 manager (FR-007) in `tests/integration/physics-events.test.js`
-- [ ] T025 [P] [US3] Add detached-manager and queue-full failure containment tests (FR-007, FR-008) in `tests/integration/physics-events.test.js`
-- [ ] T026 [P] [US3] Add 1,000-run determinism and diagnostics freeze soak tests (SC-001, SC-006) in `tests/integration/physics-soak.test.js`
+- [x] T024 [P] [US3] Add collision/trigger event publication tests with fake 012 manager (FR-007) in `tests/integration/physics-events.test.js`
+- [x] T025 [P] [US3] Add detached-manager and queue-full failure containment tests (FR-007, FR-008) in `tests/integration/physics-events.test.js`
+- [x] T026 [P] [US3] Add 1,000-run determinism and diagnostics freeze soak tests (SC-001, SC-006) in `tests/integration/physics-soak.test.js`
 
 ### Implementation for User Story 3
 
-- [ ] T027 [US3] Publish frozen collision/trigger events via `engine.events` in `src/physics/PhysicsManager.js` and `src/engine/Engine.js`
-- [ ] T028 [US3] Finalize diagnostics caching, event/observation counts, and failure records in `src/physics/PhysicsDiagnostics.js`
-- [ ] T029 [US3] Verify `engine.info`, 008/009 observation shapes, and public exports remain compatible in `src/engine/Engine.js` and `src/index.js`
+- [x] T027 [US3] Publish frozen collision/trigger events via `engine.events` in `src/physics/PhysicsManager.js` and `src/engine/Engine.js`
+- [x] T028 [US3] Finalize diagnostics caching, event/observation counts, and failure records in `src/physics/PhysicsDiagnostics.js`
+- [x] T029 [US3] Verify `engine.info`, 008/009 observation shapes, and public exports remain compatible in `src/engine/Engine.js` and `src/index.js`
 
 **Checkpoint**: US3 independently testable; events/diagnostics/compatibility contracts pass.
 
@@ -129,8 +129,8 @@ description: "Task list for physics extensions feature implementation"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T030 [P] Update documentation in `README.md` and add ADR at `docs/adr/0015-physics-extensions.md`
-- [ ] T031 Run full Docker validation and zero-runtime-dependency verification: `docker compose run --rm engine-tests npm test`
+- [x] T030 [P] Update documentation in `README.md` and add ADR at `docs/adr/0015-physics-extensions.md`
+- [x] T031 Run full Docker validation and zero-runtime-dependency verification: `docker compose run --rm engine-tests npm test`
 
 ---
 

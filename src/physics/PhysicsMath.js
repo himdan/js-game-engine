@@ -2,6 +2,24 @@ function rectangleHalfExtents(shape) {
   return { hw: shape.width / 2, hh: shape.height / 2 };
 }
 
+export function pointInRectangle(px, py, record) {
+  const { hw, hh } = rectangleHalfExtents(record.shape);
+  return px >= record.x - hw && px <= record.x + hw && py >= record.y - hh && py <= record.y + hh;
+}
+
+export function pointInCircle(px, py, record) {
+  const dx = px - record.x;
+  const dy = py - record.y;
+  const r = record.shape.radius;
+  return dx * dx + dy * dy <= r * r;
+}
+
+export function pointInCollider(px, py, record) {
+  if (record.shape.type === 'rectangle') return pointInRectangle(px, py, record);
+  if (record.shape.type === 'circle') return pointInCircle(px, py, record);
+  return false;
+}
+
 export function overlaps(a, b) {
   if (a.shape.type === 'rectangle' && b.shape.type === 'rectangle') {
     const ah = rectangleHalfExtents(a.shape);
@@ -32,6 +50,29 @@ export function overlaps(a, b) {
   return dx * dx + dy * dy < circle.shape.radius * circle.shape.radius;
 }
 
+export function layersAllow(a, b) {
+  const maskA = a.mask ?? 0xffffffff;
+  const maskB = b.mask ?? 0xffffffff;
+  const layerA = a.layer ?? 0;
+  const layerB = b.layer ?? 0;
+  const aAllowsB = (maskA & (1 << (layerB & 31))) !== 0;
+  const bAllowsA = (maskB & (1 << (layerA & 31))) !== 0;
+  return aAllowsB && bAllowsA;
+}
+
+export function makePairRecord(a, b) {
+  const kind = pairKind(a, b);
+  return Object.freeze({
+    firstId: a.id,
+    secondId: b.id,
+    kind,
+    layerA: a.layer ?? 0,
+    layerB: b.layer ?? 0,
+    triggerA: a.trigger === true,
+    triggerB: b.trigger === true
+  });
+}
+
 export function computeCurrentPairs(enabledRecords) {
   const pairs = [];
   for (let i = 0; i < enabledRecords.length; i += 1) {
@@ -39,13 +80,18 @@ export function computeCurrentPairs(enabledRecords) {
     for (let j = i + 1; j < enabledRecords.length; j += 1) {
       const b = enabledRecords[j];
       if (a.id === b.id) continue;
+      if (!layersAllow(a, b)) continue;
       if (overlaps(a, b)) {
-        pairs.push(Object.freeze({ firstId: a.id, secondId: b.id }));
+        pairs.push(makePairRecord(a, b));
       }
     }
   }
   pairs.sort((left, right) => left.firstId - right.firstId || left.secondId - right.secondId);
   return Object.freeze(pairs);
+}
+
+export function pairKind(a, b) {
+  return a.trigger || b.trigger ? 'trigger' : 'solid';
 }
 
 export function diffPairs(beforePairs, afterPairs) {

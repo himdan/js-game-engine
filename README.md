@@ -18,8 +18,10 @@ matrix or frame-driven updates. An optional Asset Loading layer registers opaque
 records non-blocking completions and failures delivered by the caller, releases or disposes them
 explicitly, and publishes frozen diagnostics without decoding, rendering, DOM, network or
 game-specific behavior. An optional Physics and Collision layer registers opaque 2D colliders,
-advances them by explicit fixed steps, publishes frozen collision observations and diagnostics, and
-follows engine lifecycle without rendering, DOM, network or wall-clock coupling.
+advances them by explicit fixed steps, applies optional acceleration/gravity/friction,
+supports point queries, symmetric layers/masks and trigger overlaps, publishes frozen collision
+observations, and can publish optional 012 collision/trigger events with diagnostics, without
+rendering, DOM, network or wall-clock coupling.
 
 ## Development environment
 
@@ -686,3 +688,14 @@ docker compose run --rm engine-tests npm run lint
 docker compose run --rm engine-tests npm test
 docker compose run --rm engine-tests npm run build
 ```
+
+## Physics Extensions (015)
+
+015 extends the 008/009 physics subsystem additively:
+
+- `setGravity({x,y})` / `getGravity()` configure global gravity; effective acceleration is `acceleration + gravity * gravityScale`.
+- `step(delta)` integrates non-static enabled bodies with acceleration, gravity scale, and friction damping `max(0, 1 - friction * delta)`; defaults preserve 008/009 behavior.
+- `queryPoint(x, y)` returns a frozen `{ point, matches }` with inclusive boundary checks.
+- `layer`/`mask` filtering is symmetric; `trigger` bodies report overlaps/events but produce no physical response.
+- When an attached 012 `EventManager` is present, physics publishes frozen `physics:collision` / `physics:trigger` events on entered overlaps; publish failures are contained in diagnostics.
+- Unsupported polygon/partitioning/CCD fields reject atomically with `UNSUPPORTED_FEATURE`.

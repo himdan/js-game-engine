@@ -127,6 +127,7 @@ export class Engine {
     this._wireTransformObserver();
     this._wireCameraObserver();
     this._wireRenderManagers();
+    this._wirePhysicsEvents();
     this._scenes?.attach();
     this._input?.attach();
     this._state = LifecycleState.INITIALIZED;
@@ -422,6 +423,7 @@ export class Engine {
       );
     }
     this._physics = manager;
+    this._wirePhysicsEvents();
     return this;
   }
 
@@ -450,6 +452,7 @@ export class Engine {
       );
     }
     this._events = manager;
+    this._wirePhysicsEvents();
     return this;
   }
 
@@ -570,6 +573,12 @@ export class Engine {
       if (typeof this._render.setAssetManager === 'function') {
         this._render.setAssetManager(this._assets);
       }
+    }
+  }
+
+  _wirePhysicsEvents() {
+    if (this._physics !== null && typeof this._physics.setEventTarget === 'function') {
+      this._physics.setEventTarget(this._events ?? null);
     }
   }
 

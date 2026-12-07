@@ -37,3 +37,22 @@ export function staticBodyOptions(overrides = {}) {
 export function kinematicBodyOptions(overrides = {}) {
   return { bodyType: 'KINEMATIC', mass: 1, restitution: 0, ...overrides };
 }
+
+export function createFakeEventManager({ failPublish = false } = {}) {
+  const published = [];
+  let attached = true;
+  return {
+    published,
+    attach() { attached = true; },
+    publish(type, payload) {
+      if (failPublish) {
+        const err = new Error('queue full');
+        err.code = 'QUEUE_FULL';
+        throw err;
+      }
+      published.push(Object.freeze({ type, payload }));
+      return Object.freeze({ type, payload });
+    },
+    get attached() { return attached; }
+  };
+}

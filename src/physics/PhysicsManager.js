@@ -1,17 +1,19 @@
 import { PHYSICS_ERROR_CODES, PhysicsError } from '../errors/PhysicsError.js';
 import { Collider } from './Collider.js';
-import { ColliderState, PhysicsManagerState } from './config.js';
+import { ColliderState, DEFAULT_GRAVITY, PhysicsManagerState } from './config.js';
 import { PhysicsDiagnostics } from './PhysicsDiagnostics.js';
-import { computeCurrentPairs, diffPairs, resolvePairResponse } from './PhysicsMath.js';
+import { computeCurrentPairs, diffPairs, layersAllow, pairKind, pointInCollider, resolvePairResponse } from './PhysicsMath.js';
 import {
   candidateColliderId,
   colliderSnapshot,
   resolveTarget,
   validateBodyProperties,
   validateEnabled,
+  validateGravity,
   validateName,
   validateOptions,
   validateOwner,
+  validatePoint,
   validateShape,
   validateStep
 } from './PhysicsValidation.js';
@@ -45,6 +47,11 @@ export class PhysicsManager {
     this._lastTransitionStep = 0;
     this._lastEnteredPairs = Object.freeze([]);
     this._lastExitedPairs = Object.freeze([]);
+    this._gravity = { ...DEFAULT_GRAVITY };
+    this._lastDelta = 0;
+    this._observationCount = 0;
+    this._eventCount = 0;
+    this._eventTarget = null;
   }
 
   get state() {
@@ -94,6 +101,13 @@ export class PhysicsManager {
         bodyType: normalizedOptions.bodyType,
         mass: normalizedOptions.mass,
         restitution: normalizedOptions.restitution,
+        accelerationX: normalizedOptions.accelerationX,
+        accelerationY: normalizedOptions.accelerationY,
+        gravityScale: normalizedOptions.gravityScale,
+        friction: normalizedOptions.friction,
+        layer: normalizedOptions.layer,
+        mask: normalizedOptions.mask,
+        trigger: normalizedOptions.trigger,
         state: normalizedOptions.enabled ? ColliderState.ENABLED : ColliderState.DISABLED,
         released: false,
         handle: null
@@ -207,14 +221,56 @@ export class PhysicsManager {
       const record = resolveTarget(target, this, 'setBody');
       colliderId = record.id;
       const normalized = validateBodyProperties(properties, 'setBody');
-      if (normalized.bodyType !== undefined) record.bodyType = normalized.bodyType;
-      if (normalized.mass !== undefined) record.mass = normalized.mass;
-      if (normalized.restitution !== undefined) record.restitution = normalized.restitution;
+      for (const [key, value] of Object.entries(normalized)) {
+        record[key] = value;
+      }
       this._invalidateObservation();
     } catch (error) {
       this._reject('setBody', error, { colliderId });
     }
     this._recordOperation('setBody', { colliderId });
+    return this;
+  }
+
+  setGravity(gravity) {
+    try {
+      this._assertNotDisposed('setGravity');
+      this._gravity = validateGravity(gravity, 'setGravity');
+    } catch (error) {
+      this._reject('setGravity', error);
+    }
+    this._recordOperation('setGravity');
+    return this;
+  }
+
+  getGravity() {
+    return Object.freeze({ x: this._gravity.x, y: this._gravity.y });
+  }
+
+  queryPoint(x, y) {
+    try {
+      this._assertNotDisposed('queryPoint');
+      const px = validatePoint(x, 'x', 'queryPoint');
+      const py = validatePoint(y, 'y', 'queryPoint');
+      const matches = [];
+      for (const record of this._registry.values()) {
+        if (record.released || record.state !== ColliderState.ENABLED) continue;
+        if (pointInCollider(px, py, record)) matches.push(record.id);
+      }
+      matches.sort((a, b) => a - b);
+      const result = Object.freeze({
+        point: Object.freeze({ x: px, y: py }),
+        matches: Object.freeze(matches)
+      });
+      this._recordOperation('queryPoint');
+      return result;
+    } catch (error) {
+      this._reject('queryPoint', error);
+    }
+  }
+
+  setEventTarget(target) {
+    this._eventTarget = target ?? null;
     return this;
   }
 
@@ -249,6 +305,16 @@ export class PhysicsManager {
       for (const record of this._registry.values()) {
         originals.set(record.id, { x: record.x, y: record.y, velocityX: record.velocityX, velocityY: record.velocityY });
         if (record.state === ColliderState.ENABLED && record.bodyType !== 'STATIC') {
+          const ax = (record.accelerationX ?? 0) + this._gravity.x * (record.gravityScale ?? 1);
+          const ay = (record.accelerationY ?? 0) + this._gravity.y * (record.gravityScale ?? 1);
+          record.velocityX += ax * validDelta;
+          record.velocityY += ay * validDelta;
+          const friction = record.friction ?? 0;
+          if (friction > 0) {
+            const damp = Math.max(0, 1 - friction * validDelta);
+            record.velocityX *= damp;
+            record.velocityY *= damp;
+          }
           record.x += record.velocityX * validDelta;
           record.y += record.velocityY * validDelta;
         }
@@ -261,8 +327,10 @@ export class PhysicsManager {
         for (let j = i + 1; j < enabled.length; j += 1) {
           const a = enabled[i];
           const b = enabled[j];
-          if (a.bodyType !== 'DYNAMIC' && b.bodyType !== 'DYNAMIC') continue;
+          if (!layersAllow(a, b)) continue;
           if (!computeCurrentPairs([a, b]).length) continue;
+          if (a.trigger || b.trigger) continue; // triggers report only
+          if (a.bodyType !== 'DYNAMIC' && b.bodyType !== 'DYNAMIC') continue;
           const result = resolvePairResponse(a, b);
           if (result.nonFinite) {
             restoreOriginals();
@@ -279,6 +347,7 @@ export class PhysicsManager {
       }
 
       this._stepCount += 1;
+      this._lastDelta = validDelta;
       const afterPairs = this._currentEnabledPairs();
       const diff = diffPairs(beforePairs, afterPairs);
       this._lastTransitionStep = this._stepCount;
@@ -290,11 +359,47 @@ export class PhysicsManager {
         enteredPairs: this._lastEnteredPairs,
         exitedPairs: this._lastExitedPairs
       });
+      this._observationCount = afterPairs.length;
+      this._publishCollisionEvents(diff.enteredPairs);
     } catch (error) {
       this._reject('step', error, { colliderId: null });
     }
     this._recordOperation('step', { colliderId: null });
     return this;
+  }
+
+  _publishCollisionEvents(enteredPairs) {
+    const target = this._eventTarget;
+    if (!target || typeof target.publish !== 'function') return;
+    for (const pair of enteredPairs) {
+      const a = this._registry.get(pair.firstId);
+      const b = this._registry.get(pair.secondId);
+      if (!a || !b) continue;
+      const kind = pairKind(a, b);
+      const type = kind === 'trigger' ? 'physics:trigger' : 'physics:collision';
+      const payload = Object.freeze({
+        pair: Object.freeze([pair.firstId, pair.secondId]),
+        kind,
+        triggerA: a.trigger === true,
+        triggerB: b.trigger === true,
+        layerA: a.layer ?? 0,
+        layerB: b.layer ?? 0
+      });
+      try {
+        target.publish(type, payload);
+        this._eventCount += 1;
+        this._invalidateDiagnostics();
+      } catch (error) {
+        this._lastFailure = PhysicsDiagnostics.failure({
+          code: error?.code ?? 'PUBLISH_FAILED',
+          message: error?.message ?? String(error),
+          phase: 'publish',
+          field: 'events',
+          colliderId: pair.firstId
+        });
+        this._invalidateDiagnostics();
+      }
+    }
   }
 
   collisions() {

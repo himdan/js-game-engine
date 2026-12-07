@@ -33,7 +33,7 @@ export { AssetDiagnostics } from './asset/AssetDiagnostics.js';
 export { AssetError, ASSET_ERROR_CODES } from './errors/AssetError.js';
 export { Collider } from './physics/Collider.js';
 export { PhysicsManager } from './physics/PhysicsManager.js';
-export { BodyType, ColliderState, PhysicsManagerState } from './physics/config.js';
+export { BODY_DEFAULTS, BodyType, ColliderState, DEFAULT_GRAVITY, DEFAULT_LAYER, DEFAULT_MASK, PhysicsManagerState } from './physics/config.js';
 export { PhysicsDiagnostics } from './physics/PhysicsDiagnostics.js';
 export { PhysicsError, PHYSICS_ERROR_CODES } from './errors/PhysicsError.js';
 export { RenderManager } from './render/RenderManager.js';

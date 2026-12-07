@@ -23,7 +23,15 @@ export class PhysicsDiagnostics {
   }
 
   static pair(pair) {
-    return Object.freeze({ firstId: pair.firstId, secondId: pair.secondId });
+    const out = { firstId: pair.firstId, secondId: pair.secondId };
+    if (pair.kind !== undefined) {
+      out.kind = pair.kind;
+      out.layerA = pair.layerA;
+      out.layerB = pair.layerB;
+      out.triggerA = pair.triggerA;
+      out.triggerB = pair.triggerB;
+    }
+    return Object.freeze(out);
   }
 
   static observation(input) {
@@ -45,7 +53,7 @@ export class PhysicsDiagnostics {
     const lastFailure = input.lastFailure
       ? PhysicsDiagnostics.failure({ ...input.lastFailure })
       : null;
-    return Object.freeze({
+    const snapshot = {
       state: input.state,
       colliderCount: input.colliderCount,
       colliderIds: Object.freeze([...(input.colliderIds ?? [])]),
@@ -55,7 +63,13 @@ export class PhysicsDiagnostics {
       exitedPairCount: input.exitedPairCount,
       lastOperation,
       lastFailure
+    };
+    Object.defineProperties(snapshot, {
+      lastDelta: { value: input.lastDelta ?? 0, enumerable: false, writable: false, configurable: false },
+      observationCount: { value: input.observationCount ?? 0, enumerable: false, writable: false, configurable: false },
+      eventCount: { value: input.eventCount ?? 0, enumerable: false, writable: false, configurable: false }
     });
+    return Object.freeze(snapshot);
   }
 
   static fromManager(manager) {
@@ -69,7 +83,10 @@ export class PhysicsDiagnostics {
       enteredPairCount: observation.enteredCount,
       exitedPairCount: observation.exitedCount,
       lastOperation: manager._lastOperation,
-      lastFailure: manager._lastFailure
+      lastFailure: manager._lastFailure,
+      lastDelta: manager._lastDelta ?? 0,
+      observationCount: manager._observationCount ?? 0,
+      eventCount: manager._eventCount ?? 0
     });
   }
 }
