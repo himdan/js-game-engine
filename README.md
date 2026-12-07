@@ -3,25 +3,18 @@
 Dependency-free JavaScript HTML5 game engine core. It provides initialization,
 configuration, a six-state lifecycle, a browser-synchronized Game Loop, time and
 diagnostics services, a replaceable renderer boundary, visibility handling, and
-explicit disposal. An optional Input System publishes a frozen, per-cycle snapshot
-of configured actions with once-only press and release edges. An optional Scene
-Management layer owns a flat registry with one active scene and hands one update and
-render notification to that scene per frame. An optional Entity/Component layer stores opaque
-entities with developer-supplied named components, answers deterministic identity queries,
-and releases components explicitly on replacement, removal, destruction or disposal.
-An optional Transform Management layer registers opaque local spatial state for entities,
-maintains ordered parent/child hierarchies, and resolves frozen world snapshots without
-rendering, physics or frame-driven updates. An optional Camera and Viewport layer registers
-opaque orthographic 2D cameras, stores framing and optional world bounds, converts point-like
-world and screen coordinates, and publishes frozen diagnostics without rendering, input, DOM,
-matrix or frame-driven updates. An optional Asset Loading layer registers opaque load requests,
-records non-blocking completions and failures delivered by the caller, releases or disposes them
-explicitly, and publishes frozen diagnostics without decoding, rendering, DOM, network or
-game-specific behavior. An optional Physics and Collision layer registers opaque 2D colliders,
-advances them by explicit fixed steps, applies optional acceleration/gravity/friction,
-supports point queries, symmetric layers/masks and trigger overlaps, publishes frozen collision
-observations, and can publish optional 012 collision/trigger events with diagnostics, without
-rendering, DOM, network or wall-clock coupling.
+explicit disposal.
+
+Core optional subsystems (all public-API, dependency-free, deterministic where applicable):
+- **Input**: frozen per-cycle action snapshots with once-only press/release edges.
+- **Scenes**: flat registry with one active scene receiving update/render notifications per frame.
+- **Entities/Components**: opaque entities with developer-owned named components and explicit release.
+- **Transforms**: local position/rotation/scale, ordered parent/child hierarchy, frozen world snapshots.
+- **Camera/Viewport**: orthographic 2D cameras, bounds, world/screen point conversion.
+- **Events**: bounded FIFO frozen event queue with explicit snapshot/drain/clear (no callbacks).
+- **Assets**: opaque load requests with caller-delivered completion/failure and frozen diagnostics; additive loader adapters use injected capabilities (no DOM/network in core).
+- **Physics/Collision**: explicit fixed-step 2D colliders, response, queries, layers/masks, triggers, optional event publication.
+- **Rendering**: deterministic renderables (world/screen), camera projection, frozen draw commands/diagnostics.
 
 ## Development environment
 
@@ -34,15 +27,18 @@ docker compose run --rm engine-tests npm test
 docker compose up --build engine-demo
 ```
 
-Open <http://localhost:8080/examples/minimal-demo/> while `engine-demo` is running.
-The Input System demo is at <http://localhost:8080/examples/input-demo/>, the
-Scene Management demo is at <http://localhost:8080/examples/scene-demo/>, the
-Entity/Component demo is at <http://localhost:8080/examples/entity-demo/>, and the
-Transform Management demo is at <http://localhost:8080/examples/transform-demo/>. The
-Camera and Viewport demo is at <http://localhost:8080/examples/camera-demo/>, the
-Asset Loading demo is at <http://localhost:8080/examples/asset-demo/>, the
-Physics and Collision demo is at <http://localhost:8080/examples/physics-demo/>, and the
-Rendering demo is at <http://localhost:8080/examples/render-demo/>.
+Open <http://localhost:8080/> while `engine-demo` is running. Available demos:
+
+- Minimal: <http://localhost:8080/examples/minimal-demo/>
+- Input: <http://localhost:8080/examples/input-demo/>
+- Scene: <http://localhost:8080/examples/scene-demo/>
+- Entity/Component: <http://localhost:8080/examples/entity-demo/>
+- Transform: <http://localhost:8080/examples/transform-demo/>
+- Camera/Viewport: <http://localhost:8080/examples/camera-demo/>
+- Asset Loading: <http://localhost:8080/examples/asset-demo/>
+- Physics/Collision: <http://localhost:8080/examples/physics-demo/>
+- Rendering: <http://localhost:8080/examples/render-demo/>
+- MVP Game (017, public-API integration): <http://localhost:8080/examples/mvp-game/>
 
 Run the soak tests with:
 
@@ -261,7 +257,7 @@ try {
 entities.destroyEntity(root); // direct children become roots with unchanged locals
 engine.pause(); // transform manager suspends without changing spatial data
 engine.resume();
-engine.dispose(); // scenes → entities → transforms → renderer → input
+engine.dispose(); // see "Engine disposal order" / Engine.dispose() for full subsystem order
 ```
 
 Children are ordered by registration, not by when parent links were assigned. Manager states are
@@ -325,7 +321,7 @@ try {
 entities.destroyEntity(view); // remaining camera becomes active in registration order
 engine.pause(); // camera values and active selection stay unchanged
 engine.resume();
-engine.dispose(); // disposes cameras after transforms, before the renderer
+engine.dispose(); // disposes cameras as part of engine-managed subsystem teardown (see Engine.dispose())
 ```
 
 `worldToScreen()` and `screenToWorld()` accept only point-like `{ x, y }` values; project
@@ -408,7 +404,7 @@ try {
 }
 
 manager.release(sprite); // retires the identity and clears held result/failure
-engine.dispose(); // scenes → entities → transforms → cameras → assets → renderer → input
+engine.dispose(); // includes assets in engine-managed subsystem teardown (see Engine.dispose() for full order)
 ```
 
 Manager states are `DETACHED`, `ACTIVE`, `SUSPENDED` and `DISPOSED`; only `DISPOSED` is terminal.
@@ -421,6 +417,14 @@ Rejections throw `AssetError` with stable codes from `ASSET_ERROR_CODES` and exa
 `field` values. Diagnostics live at `manager.diagnostics` and `engine.assets.diagnostics`, never in
 `engine.info`; the frozen snapshot exposes `state`, `assetCount`, `assetIds`, `lastOperation` and
 `lastFailure` and remains readable after disposal.
+
+### Asset Loader Adapters (016, additive)
+
+`AssetLoaderManager` adds additive image/audio-descriptor/JSON loader adapters over the 007
+asset handle/state machine. Core loaders use only injected platform capabilities (no DOM/network
+APIs in core); browser capability adapters live in examples (e.g. `examples/mvp-game/capabilities.js`).
+It supports manager-scoped cache/in-flight dedupe, dependency registration with atomic
+cycle/missing rejection, and frozen progress/diagnostics snapshots. `engine.info` remains unchanged.
 
 Validate the subsystem with:
 
@@ -472,7 +476,7 @@ try {
 }
 
 physics.release(ball);
-engine.dispose(); // scenes → entities → transforms → cameras → assets → physics → renderer → input
+engine.dispose(); // includes physics in engine-managed subsystem teardown (see Engine.dispose() for full order)
 ```
 
 Response rules: only `DYNAMIC` bodies receive impulse/positional correction; `STATIC`/`KINEMATIC`
@@ -480,6 +484,17 @@ never change from response; pair restitution uses `min(a,b)`; disabled/released 
 participate; non-finite response outputs are never committed. Collision observations keep 008 field
 order and are observational. Diagnostics remain frozen/bounded at `physics.diagnostics` and
 `engine.physics.diagnostics`, never in `engine.info`.
+
+### Physics Extensions (015, additive)
+
+015 extends the 008/009 physics subsystem additively (no polygon/partitioning/CCD):
+
+- `setGravity({x,y})` / `getGravity()` configure global gravity; effective acceleration is `acceleration + gravity * gravityScale`.
+- `step(delta)` integrates non-static enabled bodies with acceleration, gravity scale, and friction damping `max(0, 1 - friction * delta)`; defaults preserve 008/009 behavior.
+- `queryPoint(x, y)` returns a frozen `{ point, matches }` with inclusive boundary checks.
+- `layer`/`mask` filtering is symmetric; `trigger` bodies report overlaps/events but produce no physical response.
+- When an attached 012 `EventManager` is present, physics publishes frozen `physics:collision` / `physics:trigger` events on entered overlaps; publish failures are contained in diagnostics.
+- Unsupported polygon/partitioning/CCD fields reject atomically with `UNSUPPORTED_FEATURE`.
 
 Validate the subsystem with:
 
@@ -645,6 +660,20 @@ docker compose run --rm engine-tests node --test tests/integration/render-engine
 - [Quickstart and validation guide](specs/011-foundation-quality/quickstart.md)
 - [Task list](specs/011-foundation-quality/tasks.md)
 
+### Event System
+
+- [Feature specification](specs/012-event-system/spec.md)
+- [Implementation plan](specs/012-event-system/plan.md)
+- [Quickstart and validation guide](specs/012-event-system/quickstart.md)
+- [Task list](specs/012-event-system/tasks.md)
+
+### Rendering Extensions
+
+- [Feature specification](specs/013-rendering-extensions/spec.md)
+- [Implementation plan](specs/013-rendering-extensions/plan.md)
+- [Quickstart and validation guide](specs/013-rendering-extensions/quickstart.md)
+- [Task list](specs/013-rendering-extensions/tasks.md)
+
 ### Entity Activation
 
 - [Feature specification](specs/014-entity-activation/spec.md)
@@ -652,9 +681,30 @@ docker compose run --rm engine-tests node --test tests/integration/render-engine
 - [Quickstart and validation guide](specs/014-entity-activation/quickstart.md)
 - [Task list](specs/014-entity-activation/tasks.md)
 
+### Physics Extensions
+
+- [Feature specification](specs/015-physics-extensions/spec.md)
+- [Implementation plan](specs/015-physics-extensions/plan.md)
+- [Quickstart and validation guide](specs/015-physics-extensions/quickstart.md)
+- [Task list](specs/015-physics-extensions/tasks.md)
+
+### Asset Loaders
+
+- [Feature specification](specs/016-asset-loaders/spec.md)
+- [Implementation plan](specs/016-asset-loaders/plan.md)
+- [Quickstart and validation guide](specs/016-asset-loaders/quickstart.md)
+- [Task list](specs/016-asset-loaders/tasks.md)
+
+### MVP Game
+
+- [Feature specification](specs/017-mvp-game/spec.md)
+- [Implementation plan](specs/017-mvp-game/plan.md)
+- [Quickstart and validation guide](specs/017-mvp-game/quickstart.md)
+- [Task list](specs/017-mvp-game/tasks.md)
+
 ## Roadmap Alignment
 
-The high-level roadmap is maintained in [`roadmap.md`](roadmap.md). It includes evidence-based milestone status, a Phase 0-12 traceability matrix, and planned feature identifiers for remaining gaps (`012`-`023`).
+The high-level roadmap is maintained in [`roadmap.md`](roadmap.md). It includes evidence-based milestone status, a Phase 0-12 traceability matrix, and planned feature identifiers for remaining gaps (`018`-`023`).
 
 ## Architecture Decision Records
 
@@ -691,21 +741,3 @@ docker compose run --rm engine-tests npm run lint
 docker compose run --rm engine-tests npm test
 docker compose run --rm engine-tests npm run build
 ```
-
-## Asset Loaders (016)
-
-`AssetLoaderManager` adds additive image/audio-descriptor/JSON loader adapters over the 007
-asset handle/state machine. Core loaders use only injected platform capabilities (no DOM/network
-APIs), support manager-scoped cache/in-flight dedupe, dependency registration with atomic
-cycle/missing rejection, and frozen progress/diagnostics snapshots. `engine.info` remains unchanged.
-
-## Physics Extensions (015)
-
-015 extends the 008/009 physics subsystem additively:
-
-- `setGravity({x,y})` / `getGravity()` configure global gravity; effective acceleration is `acceleration + gravity * gravityScale`.
-- `step(delta)` integrates non-static enabled bodies with acceleration, gravity scale, and friction damping `max(0, 1 - friction * delta)`; defaults preserve 008/009 behavior.
-- `queryPoint(x, y)` returns a frozen `{ point, matches }` with inclusive boundary checks.
-- `layer`/`mask` filtering is symmetric; `trigger` bodies report overlaps/events but produce no physical response.
-- When an attached 012 `EventManager` is present, physics publishes frozen `physics:collision` / `physics:trigger` events on entered overlaps; publish failures are contained in diagnostics.
-- Unsupported polygon/partitioning/CCD fields reject atomically with `UNSUPPORTED_FEATURE`.
