@@ -96,7 +96,7 @@ export async function createMvpGame({ engineConfig, engineDeps = {}, capabilitie
   const camera = cameras.register(player);
   cameras.setActive(camera);
   cameras.setViewport(camera, engineConfig.width ?? 320, engineConfig.height ?? 180);
-  cameras.setPosition(camera, 40, 90);
+  cameras.setPosition(camera, 160, 90);
 
   physics.register('player', player, { type: 'rectangle', width: 16, height: 16 }, { x: 40, y: 90, bodyType: 'DYNAMIC', trigger: false });
   physics.register('pickup', pickup, { type: 'rectangle', width: 12, height: 12 }, { x: 120, y: 90, bodyType: 'STATIC', trigger: true });
@@ -139,7 +139,8 @@ export async function createMvpGame({ engineConfig, engineDeps = {}, capabilitie
 
   function syncFromPlayer(x, y) {
     render.update(render.getState('player'), { x, y });
-    cameras.setPosition(camera, x, y);
+    // camera fixed at world center so movement is visible on screen
+    cameras.setPosition(camera, 160, 90);
     try { physics.setPose('player', x, y); } catch {}
     render.update(render.getState('hud'), { text: `Score: ${state.score}${state.status === 'paused' ? ' (paused)' : ''}${state.status === 'won' ? ' (won)' : ''}` });
     if (state.remaining <= 0) {

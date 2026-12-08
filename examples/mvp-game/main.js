@@ -16,19 +16,25 @@ function renderStatus() {
   status.textContent = `status=${s.status} score=${s.score} remaining=${s.remaining} frame=${s.frame}\nlastEvent=${s.lastEvent ? JSON.stringify(s.lastEvent) : 'none'}`;
 }
 
+let pendingAction = null;
 const controls = attachBrowserControls({
   windowObj: window,
-  onPauseToggle: () => { game.step(['pause']); renderStatus(); },
-  onRestart: () => { game.step(['restart']); renderStatus(); }
+  onPauseToggle: () => { pendingAction = 'pause'; },
+  onRestart: () => { pendingAction = 'restart'; }
 });
 
-pauseBtn.addEventListener('click', () => { game.step(['pause']); renderStatus(); });
-restartBtn.addEventListener('click', () => { game.step(['restart']); renderStatus(); });
+pauseBtn.addEventListener('click', () => { pendingAction = 'pause'; });
+restartBtn.addEventListener('click', () => { pendingAction = 'restart'; });
 
-function loop() {
-  game.step(controls.getActions());
+game.engine.setUpdateHook(() => {
+  const actions = controls.getActions();
+  if (pendingAction) {
+    actions.push(pendingAction);
+    pendingAction = null;
+  }
+  game.step(actions);
   renderStatus();
-  requestAnimationFrame(loop);
-}
+});
+
 renderStatus();
-requestAnimationFrame(loop);
+game.engine.start();

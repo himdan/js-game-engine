@@ -71,9 +71,10 @@ test('camera follows player and HUD stays screen-space', async () => {
   assert.equal(hud1.x, 8);
   assert.equal(hud1.y, 16);
   assert.ok(player1.x > 40);
-  // camera moved to player
+  // camera stays fixed at world center (world fits viewport)
   const cam = game.cameras.getState(game.cameras.getActive());
-  assert.equal(cam.position.x, player1.x);
+  assert.equal(cam.position.x, 160);
+  assert.equal(cam.position.y, 90);
 });
 
 test('missing asset capability falls back without throwing', async () => {
